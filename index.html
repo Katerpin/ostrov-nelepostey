@@ -23,10 +23,12 @@
     #status{min-height:24px;color:var(--mint);font-weight:700}
     .small{font-size:12px;color:#c5bedf}
     #joinPanel{display:none;margin-top:12px}
-    #touch{position:fixed;inset:auto 0 18px;display:none;justify-content:space-between;padding:0 18px;pointer-events:none}
-    .pad{display:flex;gap:10px;pointer-events:auto}
+    #touch{position:fixed;inset:auto 0 18px;display:none;justify-content:space-between;align-items:flex-end;padding:0 18px;pointer-events:none}
+    .pad{display:flex;gap:12px;pointer-events:auto;align-items:center}
     .touchbtn{width:68px;height:68px;border-radius:50%;background:#17152dcc;border:2px solid #fff9;color:white;font-size:25px;touch-action:none;user-select:none}
     .touchbtn:active{background:var(--pink)}
+    .touchbtn.jump-mid{background:#2d2754e6;border-color:var(--yellow)}
+    .touchbtn.dash-btn{background:#3a1d4be6;border-color:var(--mint)}
     #qr{width:112px;height:112px;background:white;padding:5px;border-radius:8px;display:none;margin:10px auto}
     @media (pointer:coarse){#touch{display:flex}}
   </style>
@@ -50,7 +52,7 @@
         <p>Отсканируй QR-код на iPhone или Android — код комнаты подставится автоматически.</p>
         <div id="room" style="font-size:24px;font-weight:900;color:var(--yellow);letter-spacing:2px">—</div>
         <img id="qr" alt="QR-код для подключения">
-        <p class="small">Если QR не появился, введи код вручную на телефоне.</p>
+        <p class="small">Если QR не появился, введи код вручную на втором телефоне.</p>
       </div>
       <div id="phoneJoin" style="display:none">
         <p><b>Подключение к телевизору</b></p>
@@ -58,12 +60,18 @@
         <br><button class="secondary" id="connect">ПОДКЛЮЧИТЬСЯ</button>
       </div>
       <div id="status"></div>
-      <p class="small">Прототип 0.1 · На телевизоре нажми «Играть вдвоём», затем подключи 1–2 телефона. Для одиночной игры можно играть с клавиатуры или подключить один телефон.</p>
+      <p class="small">Прототип 0.1 · ◀/▶ движение, ⬆ прыжок, ⚡ короткий рывок с паузой.</p>
     </div>
   </div>
   <div id="touch">
-    <div class="pad"><button class="touchbtn" data-key="left">◀</button><button class="touchbtn" data-key="right">▶</button></div>
-    <div class="pad"><button class="touchbtn" data-key="jump">⬆</button><button class="touchbtn" data-key="dash">⚡</button></div>
+    <div class="pad">
+      <button class="touchbtn" data-key="left">◀</button>
+      <button class="touchbtn jump-mid" data-key="jump">⬆</button>
+      <button class="touchbtn" data-key="right">▶</button>
+    </div>
+    <div class="pad">
+      <button class="touchbtn dash-btn" data-key="dash">⚡</button>
+    </div>
   </div>
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
   <script>
@@ -74,14 +82,14 @@
     addEventListener('resize',resize);resize();
     const overlay=document.getElementById('overlay'),status=document.getElementById('status');
     let mode='menu',peer=null,conn=null,hostPeer=null,startedAt=0,elapsed=0,score=0,keys={},keys2={},last=0,player2=null,connections=[],twoPlayerMode=false;
-    let player={x:100,y:0,vx:0,vy:0,w:34,h:42,ground:false,face:1,color:'#ff5ca8'};
+    let player={x:100,y:0,vx:0,vy:0,w:34,h:42,ground:false,face:1,color:'#ff5ca8',dashTimer:0,dashCd:0};
     let items=[],hazards=[],worldW=2400,camera=0,won=false;
     const groundY=()=>H*.78;
 
     function reset(){
       score=0;elapsed=0;startedAt=performance.now();won=false;camera=0;
-      player={x:90,y:groundY()-48,vx:0,vy:0,w:34,h:42,ground:true,face:1,color:'#ff5ca8'};
-      player2={x:45,y:groundY()-48,vx:0,vy:0,w:34,h:42,ground:true,face:1,color:'#72f1c5'};
+      player={x:90,y:groundY()-48,vx:0,vy:0,w:34,h:42,ground:true,face:1,color:'#ff5ca8',dashTimer:0,dashCd:0};
+      player2={x:45,y:groundY()-48,vx:0,vy:0,w:34,h:42,ground:true,face:1,color:'#72f1c5',dashTimer:0,dashCd:0};
       keys2={};items=[];hazards=[];
       for(let i=0;i<8;i++)items.push({x:300+i*260,y:groundY()-70-(i%3)*55,got:false});
       for(let i=0;i<11;i++)hazards.push({x:210+i*205,y:groundY()-25,w:36,h:25,phase:i*1.7});
@@ -183,14 +191,21 @@
       ctx.fillStyle='#211b3c';ctx.beginPath();ctx.arc(x+23,p.y+13,3,0,7);ctx.fill();
       ctx.font='23px serif';ctx.fillText('🦆',x-5,p.y+26);
     }
-    function stepEntity(p,k){
+    function stepEntity(p,k,dt){
       const accel=.55,speed=5.2;
-      if(k.left){p.vx-=accel;p.face=-1}
-      if(k.right){p.vx+=accel;p.face=1}
-      p.vx*=.86;p.vx=Math.max(-speed,Math.min(speed,p.vx));
-      if(k.jump&&p.ground){p.vy=-12;p.ground=false}
-      if(k.dash)p.vx+=p.face*1.2;
-      p.vy+=.55;p.x+=p.vx;p.y+=p.vy;
+      if(p.dashCd>0)p.dashCd=Math.max(0,p.dashCd-dt);
+      if(k.dash&&p.dashCd<=0&&p.dashTimer<=0){p.dashTimer=.16;p.dashCd=.65;p.vx=p.face*12.5;}
+      if(p.dashTimer>0){
+        p.dashTimer=Math.max(0,p.dashTimer-dt);
+        p.vy=0;
+      } else {
+        if(k.left){p.vx-=accel;p.face=-1}
+        if(k.right){p.vx+=accel;p.face=1}
+        p.vx*=.86;p.vx=Math.max(-speed,Math.min(speed,p.vx));
+        if(k.jump&&p.ground){p.vy=-12;p.ground=false}
+        p.vy+=.55;
+      }
+      p.x+=p.vx;p.y+=p.vy;
       if(p.y+p.h>=groundY()){p.y=groundY()-p.h;p.vy=0;p.ground=true}
       p.x=Math.max(0,Math.min(worldW-40,p.x));
     }
@@ -204,15 +219,15 @@
         if(!it.got&&Math.abs(p.x-it.x)<38&&Math.abs(p.y-it.y)<65){it.got=true;score++;}
       }
     }
-    function update(){
+    function update(dt){
       if(mode!=='game')return;
       elapsed=(performance.now()-startedAt)/1000;
-      stepEntity(player,keys);
+      stepEntity(player,keys,dt);
       checkHazards(player);
       checkItems(player);
       let leadX=player.x;
       if(twoPlayerMode&&player2){
-        stepEntity(player2,keys2);
+        stepEntity(player2,keys2,dt);
         checkHazards(player2);
         checkItems(player2);
         leadX=Math.max(player.x,player2.x);
@@ -235,7 +250,7 @@
         };
       }
     }
-    function loop(t){last=t;update();draw();requestAnimationFrame(loop)}
+    function loop(t){let dt=Math.min(.033,(t-last)/1000||.016);last=t;update(dt);draw();requestAnimationFrame(loop)}
     reset();requestAnimationFrame(loop);
   })();
   </script>
