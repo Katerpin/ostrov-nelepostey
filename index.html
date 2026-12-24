@@ -1,43 +1,174 @@
 
-<!doctype html>
+
+<!DOCTYPE html>
 <html lang="ru">
 <head>
-<meta charset="utf-8">
+<meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#17152d">
-<title>Остров нелепостей</title>
+<title>Остров нелепостей 0.2</title>
+
 <style>
-:root{--bg:#17152d;--panel:#242044;--ink:#fff8df;--pink:#ff5ca8;--mint:#72f1c5;--yellow:#ffd166}
+:root{
+--bg:#17152d;
+--pink:#ff5ca8;
+--mint:#72f1c5;
+--yellow:#ffd166;
+}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,Segoe UI,sans-serif;overflow:hidden}
-#game{display:block;width:100vw;height:100vh;background:#25234a}
-#hud{position:fixed;inset:12px 14px auto;display:flex;justify-content:space-between;gap:12px;pointer-events:none;text-shadow:0 2px 4px #000}
-.pill{background:#17152ddd;border:1px solid #ffffff35;border-radius:999px;padding:8px 13px;font-weight:800;font-size:clamp(12px,2vw,18px)}
-#overlay{position:fixed;inset:0;display:grid;place-items:center;background:#100e25bb;padding:18px;z-index:10}
-.card{width:min(720px,94vw);max-height:92vh;overflow:auto;background:linear-gradient(145deg,#302958,#19172f);border:2px solid #ffffff30;border-radius:26px;padding:clamp(18px,4vw,34px);box-shadow:0 20px 70px #0009;text-align:center}
+body{
+margin:0;background:var(--bg);color:#fff8df;
+font-family:system-ui,sans-serif;overflow:hidden;
+touch-action:none;
+}
+#game{display:block;width:100vw;height:100dvh;background:#25234a}
+#hud{
+position:fixed;inset:12px 14px auto;
+display:flex;justify-content:space-between;gap:8px;
+pointer-events:none;z-index:3;
+}
+.pill{
+background:#17152ddd;border:1px solid #ffffff35;
+border-radius:999px;padding:8px 13px;
+font-weight:800;font-size:clamp(11px,2vw,18px);
+}
+#overlay{
+position:fixed;inset:0;display:grid;place-items:center;
+background:#100e25bb;padding:18px;z-index:10;
+}
+.card{
+width:min(720px,94vw);max-height:92vh;overflow:auto;
+background:linear-gradient(145deg,#302958,#19172f);
+border:2px solid #ffffff30;border-radius:26px;
+padding:clamp(18px,4vw,34px);
+box-shadow:0 20px 70px #0009;text-align:center;
+}
 h1{font-size:clamp(28px,5vw,54px);line-height:1;margin:8px 0 14px;color:var(--yellow)}
 p{font-size:clamp(14px,2vw,19px);line-height:1.45;color:#eee9ff}
-button{border:0;border-radius:16px;padding:13px 20px;background:var(--pink);color:#24152d;font-size:17px;font-weight:900;cursor:pointer;margin:5px}
+button{
+border:0;border-radius:18px;padding:13px 20px;
+background:var(--pink);color:#24152d;
+font-size:17px;font-weight:900;cursor:pointer;margin:5px;
+}
 button.secondary{background:var(--mint)}
-button.dark{background:#514b79;color:white}
-input{width:min(100%,360px);padding:14px;border-radius:12px;border:2px solid #8277b7;background:#100e25;color:white;font-size:17px;text-align:center}
+input{
+width:min(100%,360px);padding:14px;border-radius:12px;
+border:2px solid #8277b7;background:#100e25;color:white;
+font-size:17px;text-align:center;
+}
 #status{min-height:24px;color:var(--mint);font-weight:700}
 .small{font-size:12px;color:#c5bedf}
 #joinPanel{display:none;margin-top:12px}
-#touch{position:fixed;inset:auto 0 18px;display:none;justify-content:space-between;align-items:flex-end;padding:0 22px;pointer-events:none;z-index:20}
-body.touch-hud #touch,body.controller-active #touch{display:flex}
-body.menu-open #touch{display:none!important}
-.joy-base{position:relative;width:132px;height:132px;border-radius:50%;background:#17152dcc;border:2px solid #ffffff55;pointer-events:auto;touch-action:none;user-select:none;box-shadow:0 10px 30px #0008}
-.joy-knob{position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px 0 0 -28px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe49e,var(--yellow));border:2px solid #fff;box-shadow:0 6px 16px #0008;transition:transform .04s linear}
-.pad{display:flex;gap:12px;pointer-events:auto;align-items:center}
-.touchbtn{width:68px;height:68px;border-radius:50%;background:#17152dcc;border:2px solid #fff9;color:white;font-size:25px;touch-action:none;user-select:none}
-.touchbtn:active{background:var(--pink)}
-.touchbtn.jump-mid{background:#2d2754e6;border-color:var(--yellow)}
-.touchbtn.dash-btn{background:#3a1d4be6;border-color:var(--mint)}
 #qr{width:112px;height:112px;background:white;padding:5px;border-radius:8px;display:none;margin:10px auto}
+
+/* ИГРОВОЕ УПРАВЛЕНИЕ */
+#touch{
+position:fixed;
+inset:auto 0 max(16px,env(safe-area-inset-bottom));
+display:none;
+justify-content:space-between;
+align-items:flex-end;
+padding:0 20px;
+pointer-events:none;
+z-index:20;
+}
+
+body.touch-hud #touch,
+body.controller-active #touch{display:flex}
+
+body.menu-open #touch{display:none!important}
+
+.joy-base{
+position:relative;
+width:132px;height:132px;
+flex-shrink:0;
+border-radius:50%;
+background:#17152dcc;
+border:2px solid #ffffff66;
+pointer-events:auto;
+touch-action:none;
+user-select:none;
+box-shadow:0 10px 30px #0008;
+}
+.joy-knob{
+position:absolute;left:50%;top:50%;
+width:58px;height:58px;
+margin:-29px 0 0 -29px;
+border-radius:50%;
+background:radial-gradient(circle at 35% 30%,#ffe49e,var(--yellow));
+border:2px solid white;
+box-shadow:0 6px 16px #0008;
+pointer-events:none;
+}
+.pad{
+position:relative;
+width:180px;height:166px;
+flex-shrink:0;
+pointer-events:none;
+}
+.touchbtn{
+position:absolute;
+display:grid;place-items:center;
+padding:0;margin:0;
+border-radius:50%;
+color:white;
+touch-action:none;
+user-select:none;
+pointer-events:auto;
+-webkit-tap-highlight-color:transparent;
+}
+.jump-btn{
+width:88px;height:88px;
+right:0;bottom:0;
+font-size:36px;
+background:#2d2754ed;
+border:3px solid var(--yellow);
+box-shadow:0 5px 18px #0007;
+}
+.dash-btn{
+width:65px;height:65px;
+right:100px;bottom:83px;
+font-size:28px;
+background:#3a1d4bee;
+border:3px solid var(--mint);
+box-shadow:0 5px 18px #0007;
+}
+.touchbtn:active{transform:scale(.94);background:var(--pink)}
+
+/* ПОДСКАЗКА ПОВОРОТА */
+#rotateNotice{
+display:none;
+position:fixed;inset:0;
+z-index:30;
+background:#17152df2;
+place-items:center;
+text-align:center;
+padding:30px;
+}
+#rotateNotice .rotate-card{
+max-width:320px;
+font-size:22px;font-weight:800;
+}
+#rotateNotice .rotate-icon{
+font-size:70px;
+margin-bottom:20px;
+}
+@media (orientation:portrait){
+body.game-running #rotateNotice{display:grid}
+body.game-running #touch{display:none!important}
+}
+@media (max-height:380px) and (orientation:landscape){
+.joy-base{width:112px;height:112px}
+.pad{height:140px;width:160px}
+.jump-btn{width:76px;height:76px}
+.dash-btn{right:86px;bottom:72px;width:58px;height:58px}
+#touch{padding-left:14px;padding-right:14px}
+}
 </style>
 </head>
+
 <body class="menu-open">
+
 <canvas id="game"></canvas>
 
 <div id="hud">
@@ -57,41 +188,53 @@ body.menu-open #touch{display:none!important}
 
 <div id="joinPanel">
 <p><b>Подключить телефоны</b></p>
-<p>Отсканируй QR-код на iPhone или Android — код комнаты подставится автоматически.</p>
-<div id="room" style="font-size:24px;font-weight:900;color:var(--yellow);letter-spacing:2px">—</div>
-<img id="qr" alt="QR-код для подключения">
-<p class="small">Если QR не появился, введи код вручную на втором телефоне.</p>
+<p>Отсканируй QR-код на iPhone или Android.</p>
+<div id="room" style="font-size:24px;font-weight:900;color:var(--yellow)">—</div>
+<img id="qr" alt="QR-код">
+<p class="small">Можно ввести код комнаты вручную.</p>
 </div>
 
 <div id="phoneJoin" style="display:none">
-<p><b>Подключение к телевизору</b></p>
+<p><b>Подключение к игре</b></p>
 <input id="roomInput" placeholder="Код комнаты">
-<br><button class="secondary" id="connect">ПОДКЛЮЧИТЬСЯ</button>
+<br>
+<button class="secondary" id="connect">ПОДКЛЮЧИТЬСЯ</button>
 </div>
 
 <div id="status"></div>
-<p class="small">Прототип 0.1 · Джойстик слева, свайп вверх — прыжок, ⬆ прыжок, ⚡ рывок.</p>
+<p class="small">Управление: джойстик слева, прыжок и рывок справа.</p>
 </div>
 </div>
 
 <div id="touch">
-<div class="joy-base" id="joyBase" aria-label="Джойстик">
+<div class="joy-base" id="joyBase">
 <div class="joy-knob" id="joyKnob"></div>
 </div>
+
 <div class="pad">
-<button class="touchbtn jump-mid" data-key="jump">⬆</button>
 <button class="touchbtn dash-btn" data-key="dash">⚡</button>
+<button class="touchbtn jump-btn" data-key="jump">⬆</button>
+</div>
+</div>
+
+<div id="rotateNotice">
+<div class="rotate-card">
+<div class="rotate-icon">📱 ↪️</div>
+ПОВЕРНИ ТЕЛЕФОН
+<br>
+<small style="font-size:15px;font-weight:500">Для игры нужен горизонтальный экран</small>
 </div>
 </div>
 
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 
 <script>
-(() => {
+(()=>{
 const canvas=document.getElementById('game');
 const ctx=canvas.getContext('2d');
 
-let W=innerWidth,H=innerHeight,dpr=Math.min(devicePixelRatio||1,3);
+let W=innerWidth,H=innerHeight;
+let dpr=Math.min(devicePixelRatio||1,2);
 
 function resize(){
 W=innerWidth;
@@ -100,47 +243,45 @@ canvas.width=W*dpr;
 canvas.height=H*dpr;
 ctx.setTransform(dpr,0,0,dpr,0,0);
 }
-
 addEventListener('resize',resize);
 resize();
 
 const overlay=document.getElementById('overlay');
 const status=document.getElementById('status');
 
-// Более надёжное определение сенсорного устройства
-const isTouchDevice=()=>{
-return navigator.maxTouchPoints>0 ||
-'ontouchstart' in window ||
-matchMedia('(pointer:coarse)').matches;
-};
+const isTouchDevice=()=>(
+navigator.maxTouchPoints>0||
+'ontouchstart' in window||
+matchMedia('(pointer:coarse)').matches
+);
 
-let mode='menu',peer=null,conn=null,hostPeer=null;
+let mode='menu';
+let peer=null,conn=null;
 let startedAt=0,elapsed=0,score=0;
-let keys={},keys2={},last=0,player2=null;
-let connections=[],twoPlayerMode=false;
+let keys={},keys2={},last=0;
+let player2=null,connections=[];
+let twoPlayerMode=false;
 
 let player={
-x:100,y:0,vx:0,vy:0,w:34,h:42,
+x:90,y:0,vx:0,vy:0,w:34,h:42,
 ground:false,face:1,color:'#ff5ca8',
 dashTimer:0,dashCd:0
 };
 
-let items=[],hazards=[],worldW=2400,camera=0,won=false;
+let items=[],hazards=[];
+let worldW=2400,camera=0,won=false;
+
 const groundY=()=>H*.78;
 
-// Обновление видимости управления
 function syncTouchVisibility(){
-const showControls=mode==='game' && isTouchDevice();
+const show=mode==='game'&&isTouchDevice();
 
 document.body.classList.toggle('menu-open',overlay.style.display!=='none');
-document.body.classList.toggle('touch-hud',showControls);
+document.body.classList.toggle('touch-hud',show);
+document.body.classList.toggle('game-running',mode==='game');
 }
 
-addEventListener('touchstart',()=>{
-if(mode==='game'){
-document.body.classList.add('touch-hud');
-}
-},{passive:true});
+function say(s){status.textContent=s}
 
 function reset(){
 score=0;
@@ -148,20 +289,21 @@ elapsed=0;
 startedAt=performance.now();
 won=false;
 camera=0;
+keys={};
+keys2={};
 
 player={
-x:90,y:groundY()-48,vx:0,vy:0,w:34,h:42,
+x:90,y:groundY()-42,vx:0,vy:0,w:34,h:42,
 ground:true,face:1,color:'#ff5ca8',
 dashTimer:0,dashCd:0
 };
 
 player2={
-x:45,y:groundY()-48,vx:0,vy:0,w:34,h:42,
+x:45,y:groundY()-42,vx:0,vy:0,w:34,h:42,
 ground:true,face:1,color:'#72f1c5',
 dashTimer:0,dashCd:0
 };
 
-keys2={};
 items=[];
 hazards=[];
 
@@ -176,14 +318,12 @@ got:false
 for(let i=0;i<11;i++){
 hazards.push({
 x:210+i*205,
-y:groundY()-25,
-w:36,h:25,
+w:36,h:30,
 phase:i*1.7
 });
 }
 }
 
-// Запуск игры
 function startGame(two){
 twoPlayerMode=!!two;
 mode='game';
@@ -191,35 +331,28 @@ mode='game';
 document.body.classList.remove('controller-active');
 
 overlay.style.display='none';
+document.getElementById('hud').style.display='flex';
 
 reset();
-
-// Показываем управление после старта
 syncTouchVisibility();
 }
 
-function say(s){
-status.textContent=s;
-}
+document.getElementById('start').onclick=()=>startGame(false);
 
-document.getElementById('start').onclick=()=>{
-startGame(false);
-};
+/* СЕТЕВОЙ РЕЖИМ */
 
 document.getElementById('host').onclick=()=>{
 if(!window.Peer){
-say('Нет соединения с сервисом контроллеров. Можно играть одной.');
+say('Нет соединения с сервисом контроллеров.');
 return;
 }
 
 if(peer)peer.destroy();
-
 connections=[];
+
 peer=new Peer();
 
 peer.on('open',id=>{
-hostPeer=id;
-
 document.getElementById('joinPanel').style.display='block';
 document.getElementById('room').textContent=id;
 
@@ -229,26 +362,22 @@ const qr=document.getElementById('qr');
 qr.src='https://api.qrserver.com/v1/create-qr-code/?size=180x180&data='+encodeURIComponent(url);
 qr.style.display='block';
 
-say('Телевизор готов. Отсканируй QR на телефонах.');
+say('Комната готова. Подключи телефоны.');
 });
 
 peer.on('connection',c=>{
 const slot=connections.length+1;
-
-if(slot>2){
-c.close();
-return;
-}
+if(slot>2){c.close();return;}
 
 connections.push(c);
 
 c.on('open',()=>{
 c.send({type:'slot',slot});
-say('Подключено телефонов: '+connections.length+'. Нажми «НАЧАТЬ ИГРУ».');
+say('Подключено телефонов: '+connections.length);
 
-const startBtn=document.getElementById('start');
-startBtn.textContent='НАЧАТЬ ИГРУ';
-startBtn.onclick=()=>startGame(true);
+const btn=document.getElementById('start');
+btn.textContent='НАЧАТЬ ИГРУ';
+btn.onclick=()=>startGame(true);
 });
 
 c.on('data',d=>{
@@ -259,58 +388,45 @@ else keys2=d.keys||{};
 });
 });
 
-peer.on('error',e=>{
-say('Связь не установлена: '+e.type+'. Можно играть одной.');
-});
+peer.on('error',e=>say('Ошибка связи: '+e.type));
 };
 
 const params=new URLSearchParams(location.search);
 
 if(params.has('join')){
 document.getElementById('phoneJoin').style.display='block';
-
-const roomFromUrl=params.get('room');
-if(roomFromUrl){
-document.getElementById('roomInput').value=roomFromUrl;
-}
+document.getElementById('roomInput').value=params.get('room')||'';
 }
 
 document.getElementById('connect').onclick=()=>{
 const id=document.getElementById('roomInput').value.trim();
-
 if(!id)return say('Введи код комнаты.');
 
 if(peer)peer.destroy();
-
 peer=new Peer();
 
 peer.on('open',()=>{
 conn=peer.connect(id);
 
 conn.on('open',()=>{
-say('Подключено! Телефон стал контроллером.');
-
+say('Телефон подключён!');
 document.getElementById('phoneJoin').style.display='none';
 overlay.style.display='none';
-
 mode='controller';
 
 document.body.classList.add('controller-active');
 syncTouchVisibility();
-
 document.getElementById('hud').style.display='none';
 });
 
 conn.on('data',d=>{
 if(d&&d.type==='slot'){
-say('Ты игрок №'+d.slot+'. Используй джойстик и кнопки.');
+say('Ты игрок №'+d.slot);
 }
 });
 });
 
-peer.on('error',()=>{
-say('Не удалось подключиться. Проверь код и Wi-Fi.');
-});
+peer.on('error',()=>say('Не удалось подключиться. Проверь код.'));
 };
 
 function sendKeys(){
@@ -319,42 +435,35 @@ conn.send({type:'input',keys:{...keys}});
 }
 }
 
-function input(k,v){
+function setKey(k,v){
 keys[k]=v;
 sendKeys();
 }
 
-// Виртуальный джойстик
+/* ДЖОЙСТИК */
+
 const joyBase=document.getElementById('joyBase');
 const joyKnob=document.getElementById('joyKnob');
 
 let joyPointer=null;
 let joyCenter={x:0,y:0};
-const joyMax=38;
+const joyMax=40;
 
 function resetJoy(){
 joyPointer=null;
 joyKnob.style.transform='translate(0px,0px)';
-
 keys.left=false;
 keys.right=false;
-keys.jump=false;
-
 sendKeys();
 }
 
 joyBase.addEventListener('pointerdown',e=>{
 e.preventDefault();
-
 joyPointer=e.pointerId;
-joyBase.setPointerCapture(joyPointer);
+joyBase.setPointerCapture(e.pointerId);
 
 const r=joyBase.getBoundingClientRect();
-
-joyCenter={
-x:r.left+r.width/2,
-y:r.top+r.height/2
-};
+joyCenter={x:r.left+r.width/2,y:r.top+r.height/2};
 });
 
 joyBase.addEventListener('pointermove',e=>{
@@ -365,42 +474,54 @@ const dy=e.clientY-joyCenter.y;
 const dist=Math.hypot(dx,dy)||1;
 const clamped=Math.min(dist,joyMax);
 
-const nx=(dx/dist)*clamped;
-const ny=(dy/dist)*clamped;
+const nx=dx/dist*clamped;
+const ny=dy/dist*clamped;
 
 joyKnob.style.transform=`translate(${nx}px,${ny}px)`;
 
 keys.left=dx<-14;
 keys.right=dx>14;
-keys.jump=dy<-24;
 
+// Джойстик отвечает только за движение.
+// Прыжок управляется отдельной кнопкой.
 sendKeys();
 });
 
-['pointerup','pointercancel'].forEach(ev=>{
-joyBase.addEventListener(ev,e=>{
-if(e.pointerId===joyPointer)resetJoy();
+['pointerup','pointercancel','lostpointercapture'].forEach(ev=>{
+joyBase.addEventListener(ev,()=>{
+if(joyPointer!==null)resetJoy();
 });
 });
 
-document.querySelectorAll('.touchbtn').forEach(b=>{
-const k=b.dataset.key;
+/* КНОПКИ С НЕЗАВИСИМЫМИ КАСАНИЯМИ */
 
-b.addEventListener('pointerdown',e=>{
+document.querySelectorAll('.touchbtn').forEach(btn=>{
+const k=btn.dataset.key;
+let pointer=null;
+
+btn.addEventListener('pointerdown',e=>{
 e.preventDefault();
-input(k,true);
+pointer=e.pointerId;
+btn.setPointerCapture(pointer);
+setKey(k,true);
 });
 
-['pointerup','pointercancel','pointerleave'].forEach(ev=>{
-b.addEventListener(ev,e=>{
-e.preventDefault();
-input(k,false);
+function release(e){
+if(pointer===null)return;
+if(e.pointerId!==undefined&&e.pointerId!==pointer)return;
+setKey(k,false);
+pointer=null;
+}
+
+btn.addEventListener('pointerup',release);
+btn.addEventListener('pointercancel',release);
+btn.addEventListener('lostpointercapture',release);
 });
-});
-});
+
+/* КЛАВИАТУРА */
 
 addEventListener('keydown',e=>{
-let k={
+const k={
 ArrowLeft:'left',
 ArrowRight:'right',
 Space:'jump',
@@ -408,11 +529,14 @@ ShiftLeft:'dash',
 ShiftRight:'dash'
 }[e.code];
 
-if(k)keys[k]=true;
+if(k){
+keys[k]=true;
+sendKeys();
+}
 });
 
 addEventListener('keyup',e=>{
-let k={
+const k={
 ArrowLeft:'left',
 ArrowRight:'right',
 Space:'jump',
@@ -420,8 +544,13 @@ ShiftLeft:'dash',
 ShiftRight:'dash'
 }[e.code];
 
-if(k)keys[k]=false;
+if(k){
+keys[k]=false;
+sendKeys();
+}
 });
+
+/* РИСОВАНИЕ */
 
 function draw(){
 ctx.clearRect(0,0,W,H);
@@ -460,11 +589,9 @@ ctx.fillStyle='#72f1c5';
 ctx.fillRect(0,groundY(),W,10);
 
 if(mode==='game'){
-
 for(let it of items){
 if(!it.got){
 let x=it.x-camera;
-
 if(x>-40&&x<W+40){
 ctx.font='30px serif';
 ctx.fillText('🍌',x,it.y);
@@ -474,26 +601,23 @@ ctx.fillText('🍌',x,it.y);
 
 for(let h of hazards){
 let x=h.x-camera;
-
 if(x>-50&&x<W+50){
 ctx.font='32px serif';
-ctx.fillText('🍩',x,groundY()-5+Math.sin(elapsed*3+h.phase)*8);
-}
+ctx.fillText('🍩',x-17,hazardY(h)+30);
 }
 }
 
 drawPlayer(player,camera);
 
-if(mode==='game'){
 if(twoPlayerMode&&player2){
 drawPlayer(player2,camera);
 }
 
 let gx=worldW-camera;
-
 if(gx>-50&&gx<W+80){
 ctx.fillStyle='#ffd166';
 ctx.fillRect(gx,groundY()-100,20,100);
+ctx.font='32px serif';
 ctx.fillText('🚪',gx-10,groundY()-110);
 }
 }
@@ -509,8 +633,8 @@ ctx.fill();
 
 ctx.strokeStyle='#ffffffaa';
 ctx.lineWidth=2;
-
 ctx.fillStyle=p.color+'66';
+
 ctx.beginPath();
 ctx.roundRect(x,p.y,p.w,p.h,12);
 ctx.fill();
@@ -519,6 +643,8 @@ ctx.stroke();
 ctx.font='28px serif';
 ctx.fillText('🦆',x-4,p.y+30);
 }
+
+/* ФИЗИКА */
 
 function stepEntity(p,k,dt){
 const accel=.55,speed=5.2;
@@ -541,7 +667,6 @@ if(k.left){
 p.vx-=accel;
 p.face=-1;
 }
-
 if(k.right){
 p.vx+=accel;
 p.face=1;
@@ -558,6 +683,9 @@ p.ground=false;
 p.vy+=.55;
 }
 
+const oldX=p.x;
+const oldY=p.y;
+
 p.x+=p.vx;
 p.y+=p.vy;
 
@@ -567,41 +695,98 @@ p.vy=0;
 p.ground=true;
 }
 
-p.x=Math.max(0,Math.min(worldW-40,p.x));
+p.x=Math.max(0,Math.min(worldW-p.w,p.x));
+
+return {oldX,oldY};
 }
 
-function checkHazards(p){
-for(let h of hazards){
-if(Math.abs(p.x-h.x)<30&&p.y+p.h>groundY()-50){
-p.x=Math.max(0,p.x-4);
-p.vx=-p.vx*.6;
+/* ПОНЧИКИ: НАСТОЯЩИЕ СТОЛКНОВЕНИЯ */
+
+function hazardY(h){
+return groundY()-34+Math.sin(elapsed*3+h.phase)*8;
+}
+
+function resolveHazards(p,old){
+for(const h of hazards){
+
+const hx=h.x-h.w/2;
+const hy=hazardY(h);
+const hw=h.w;
+const hh=h.h;
+
+const overlapX=p.x+p.w>hx&&p.x<hx+hw;
+const overlapY=p.y+p.h>hy&&p.y<hy+hh;
+
+if(!overlapX||!overlapY)continue;
+
+// Персонаж подошёл слева
+if(old.oldX+p.w<=hx+5){
+p.x=hx-p.w;
+p.vx=0;
+p.dashTimer=0;
+}
+// Персонаж подошёл справа
+else if(old.oldX>=hx+hw-5){
+p.x=hx+hw;
+p.vx=0;
+p.dashTimer=0;
+}
+// Приземление сверху
+else if(old.oldY+p.h<=hy+12&&p.vy>=0){
+p.y=hy-p.h;
+p.vy=0;
+p.ground=true;
+p.dashTimer=0;
+}
+// Столкновение снизу
+else if(old.oldY>=hy+hh-5){
+p.y=hy+hh;
+p.vy=0;
+}
+else{
+// Запасной вариант: отталкивание
+const left=p.x+p.w-hx;
+const right=hx+hw-p.x;
+
+if(left<right){
+p.x=hx-p.w;
+}else{
+p.x=hx+hw;
+}
+
+p.vx=0;
+p.dashTimer=0;
 }
 }
 }
 
 function checkItems(p){
 for(let it of items){
-if(!it.got&&Math.abs(p.x-it.x)<38&&Math.abs(p.y-it.y)<65){
+if(!it.got&&
+Math.abs(p.x+p.w/2-it.x)<38&&
+Math.abs(p.y+p.h/2-it.y)<65){
 it.got=true;
 score++;
 }
 }
 }
 
+/* ОБНОВЛЕНИЕ */
+
 function update(dt){
 if(mode!=='game')return;
 
 elapsed=(performance.now()-startedAt)/1000;
 
-stepEntity(player,keys,dt);
-checkHazards(player);
+let old=stepEntity(player,keys,dt);
+resolveHazards(player,old);
 checkItems(player);
 
 let leadX=player.x;
 
 if(twoPlayerMode&&player2){
-stepEntity(player2,keys2,dt);
-checkHazards(player2);
+let old2=stepEntity(player2,keys2,dt);
+resolveHazards(player2,old2);
 checkItems(player2);
 leadX=Math.max(player.x,player2.x);
 }
@@ -611,9 +796,9 @@ camera=Math.max(0,Math.min(worldW-W,leadX-W*.32));
 document.getElementById('score').textContent='⭐ '+score+' / 8';
 
 let sec=Math.floor(elapsed);
-
 document.getElementById('time').textContent=
-'⏱ '+String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0');
+'⏱ '+String(Math.floor(sec/60)).padStart(2,'0')+':'+
+String(sec%60).padStart(2,'0');
 
 if(score>=8&&leadX>worldW-160&&!won){
 won=true;
@@ -623,16 +808,17 @@ overlay.style.display='grid';
 syncTouchVisibility();
 
 overlay.querySelector('h1').textContent='ТЫ СПАСЛА ОСТРОВ!';
-overlay.querySelector('p').textContent='Поздравляем! Главный приз — золотой банан в натуральную величину. 🏆';
+overlay.querySelector('p').textContent=
+'Поздравляем! Главный приз — золотой банан в натуральную величину. 🏆';
 
-const startBtn=document.getElementById('start');
+const btn=document.getElementById('start');
+btn.textContent='ИГРАТЬ ЕЩЁ';
+btn.style.display='inline-block';
 
-startBtn.textContent='ИГРАТЬ ЕЩЁ';
-startBtn.style.display='inline-block';
-
-startBtn.onclick=()=>{
+btn.onclick=()=>{
 overlay.querySelector('h1').textContent='ОСТРОВ НЕЛЕПОСТЕЙ';
-overlay.querySelector('p').textContent='Собери 8 золотых бананов, уворачивайся от злых пончиков и найди выход.';
+overlay.querySelector('p').textContent=
+'Собери 8 золотых бананов, уворачивайся от злых пончиков и найди выход.';
 
 startGame(twoPlayerMode);
 };
