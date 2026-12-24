@@ -5,9 +5,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#17152d">
-<title>Остров нелепостей — 0.7</title>
+<title>Остров нелепостей — 0.8</title>
 <style>
-:root{--bg:#17152d;--panel:#242044;--ink:#fff8df;--pink:#ff5ca8;--mint:#72f1c5;--yellow:#ffd166}
+:root{--bg:#17152d;--ink:#fff8df;--pink:#ff5ca8;--mint:#72f1c5;--yellow:#ffd166}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,Segoe UI,sans-serif;overflow:hidden;touch-action:none}
 #game{display:block;width:100vw;height:100dvh;background:#25234a}
@@ -23,15 +23,13 @@ input{width:min(100%,360px);padding:14px;border-radius:12px;border:2px solid #82
 #status{min-height:24px;color:var(--mint);font-weight:700}
 .small{font-size:12px;color:#c5bedf}
 #joinPanel{display:none;margin-top:12px}
-#touch{position:fixed;inset:auto 0  max(14px,env(safe-area-inset-bottom));display:none;justify-content:space-between;align-items:flex-end;padding:0 max(22px,env(safe-area-inset-right)) 0 max(22px,env(safe-area-inset-left));pointer-events:none;z-index:20}
+#touch{position:fixed;inset:auto 0 max(14px,env(safe-area-inset-bottom));display:none;justify-content:space-between;align-items:flex-end;padding:0 max(22px,env(safe-area-inset-right)) 0 max(22px,env(safe-area-inset-left));pointer-events:none;z-index:20}
 body.touch-hud #touch,body.controller-active #touch{display:flex}
 body.menu-open #touch{display:none!important}
 .joy-base{position:relative;width:132px;height:132px;border-radius:50%;background:#17152dcc;border:2px solid #ffffff55;pointer-events:auto;touch-action:none;user-select:none;box-shadow:0 10px 30px #0008}
 .joy-knob{position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px 0 0 -28px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe49e,var(--yellow));border:2px solid #fff;box-shadow:0 6px 16px #0008;transition:transform .04s linear}
-.right-controls{position:relative;width:148px;height:176px;pointer-events:auto;touch-action:none;user-select:none}
-.touchbtn{position:absolute;width:72px;height:72px;border-radius:50%;background:#17152dcc;border:2px solid #fff9;color:white;font-size:26px;touch-action:none;user-select:none;display:grid;place-items:center}
-.touchbtn.dash-btn{top:0;right:6px;background:#3a1d4be6;border-color:var(--mint)}
-.touchbtn.jump-btn{bottom:0;right:0;background:#2d2754e6;border-color:var(--yellow)}
+.right-controls{position:relative;width:100px;height:112px;pointer-events:auto;touch-action:none;user-select:none}
+.touchbtn{position:absolute;width:82px;height:82px;border-radius:50%;background:#2d2754e6;border:2px solid var(--yellow);color:white;font-size:30px;touch-action:none;user-select:none;display:grid;place-items:center;bottom:0;right:0}
 .touchbtn.active{background:var(--pink);transform:scale(.96)}
 #qr{width:112px;height:112px;background:white;padding:5px;border-radius:8px;display:none;margin:10px auto}
 #rotate{display:none;position:fixed;inset:0;z-index:100;background:#100e25f5;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;font-size:23px;font-weight:900}
@@ -39,8 +37,8 @@ body.menu-open #touch{display:none!important}
 @media(max-height:500px){
  .joy-base{width:112px;height:112px}
  .joy-knob{width:48px;height:48px;margin:-24px 0 0 -24px}
- .right-controls{height:150px}
- .touchbtn{width:66px;height:66px}
+ .right-controls{height:100px}
+ .touchbtn{width:72px;height:72px}
  .card{padding:12px 20px}
 }
 </style>
@@ -50,31 +48,31 @@ body.menu-open #touch{display:none!important}
 
 <div id="hud">
  <div class="pill" id="level">ОСТРОВ НЕЛЕПОСТЕЙ</div>
- <div class="pill" id="score">🧻 0 / 8</div>
+ <div class="pill" id="score">🪙 0 / 8</div>
  <div class="pill" id="time">⏱ 00:00</div>
 </div>
 
 <div id="overlay">
  <div class="card">
-  <div style="font-size:42px">🦆 🧻 🍩</div>
+  <div style="font-size:42px">🦆 🪙 🍩</div>
   <h1>ОСТРОВ НЕЛЕПОСТЕЙ</h1>
-  <p>Собери 8 золотых рулонов туалетной бумаги, уворачивайся от злых пончиков и доберись до двери выхода.</p>
+  <p>Научись управлять уткой, перепрыгивай злые пончики, собирай золотые монеты и доберись до двери!</p>
   <button id="start">ИГРАТЬ ОДНОЙ</button>
   <button class="secondary" id="host">ИГРАТЬ ВДВОЁМ</button>
   <div id="joinPanel">
    <p><b>Подключить телефоны</b></p>
-   <p>Отсканируй QR-код на iPhone или Android — код комнаты подставится автоматически.</p>
+   <p>Отсканируй QR-код на втором телефоне.</p>
    <div id="room" style="font-size:24px;font-weight:900;color:var(--yellow);letter-spacing:2px">—</div>
    <img id="qr" alt="QR-код для подключения">
-   <p class="small">Если QR не появился, введи код вручную на втором телефоне.</p>
+   <p class="small">Если QR не появился, введи код вручную.</p>
   </div>
   <div id="phoneJoin" style="display:none">
-   <p><b>Подключение к телевизору</b></p>
+   <p><b>Подключиться к игре</b></p>
    <input id="roomInput" placeholder="Код комнаты">
    <br><button class="secondary" id="connect">ПОДКЛЮЧИТЬСЯ</button>
   </div>
   <div id="status"></div>
-  <p class="small">Версия 0.7 · Джойстик слева, прыжок и рывок справа. Можно вести палец с прыжка на рывок.</p>
+  <p class="small">Версия 0.8 · Джойстик — движение влево и вправо. Кнопка — прыжок.</p>
  </div>
 </div>
 
@@ -89,8 +87,7 @@ body.menu-open #touch{display:none!important}
   <div class="joy-knob" id="joyKnob"></div>
  </div>
  <div class="right-controls" id="rightControls">
-  <button class="touchbtn dash-btn" id="btnDash" aria-label="Рывок">⚡</button>
-  <button class="touchbtn jump-btn" id="btnJump" aria-label="Прыжок">⬆</button>
+  <button class="touchbtn" id="btnJump" aria-label="Прыжок">⬆</button>
  </div>
 </div>
 
@@ -104,11 +101,12 @@ const ctx=canvas.getContext('2d');
 const overlay=document.getElementById('overlay');
 const status=document.getElementById('status');
 const rotateScreen=document.getElementById('rotate');
+
 const isTouchDevice=()=>matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0;
 
 let W=innerWidth,H=innerHeight,dpr=1;
 function resize(){
- W=innerWidth; H=innerHeight;
+ W=innerWidth;H=innerHeight;
  dpr=Math.min(devicePixelRatio||1,3);
  canvas.width=Math.max(1,Math.floor(W*dpr));
  canvas.height=Math.max(1,Math.floor(H*dpr));
@@ -117,33 +115,31 @@ function resize(){
 addEventListener('resize',resize);
 resize();
 
-let mode='menu',peer=null,conn=null,hostPeer=null;
+let mode='menu',peer=null,conn=null;
 let score=0,elapsed=0,keys={},keys2={},last=0;
 let player2=null,connections=[],twoPlayerMode=false;
 let items=[],hazards=[],worldW=2400,camera=0,won=false;
 let pausedForRotation=false;
-const TOTAL_ROLLS=8;
+
+const TOTAL_COINS=8;
 const groundY=()=>Math.max(150,H*.76);
 
 let player={
  x:140,y:0,vx:0,vy:0,w:36,h:42,ground:false,
- face:1,color:'#ff5ca8',dashTimer:0,dashCd:0,prevX:140,prevY:0
+ face:1,color:'#ff5ca8',prevX:140,prevY:0,jumpWasDown:false
 };
 
 function isPortrait(){
- return isTouchDevice() && innerHeight>innerWidth;
+ return isTouchDevice()&&innerHeight>innerWidth;
 }
+
 function updateOrientation(){
  const portrait=isPortrait();
  rotateScreen.style.display=portrait?'flex':'none';
  const wasPaused=pausedForRotation;
  pausedForRotation=portrait;
- if(portrait){
-  releaseAllControls();
- }
- if(wasPaused&&!portrait){
-  last=performance.now();
- }
+ if(portrait)releaseAllControls();
+ if(wasPaused&&!portrait)last=performance.now();
  return !portrait;
 }
 
@@ -152,6 +148,7 @@ function syncTouchVisibility(){
  document.body.classList.toggle('touch-hud',
   (mode==='game'||mode==='controller')&&isTouchDevice());
 }
+
 addEventListener('resize',()=>{
  resize();
  updateOrientation();
@@ -168,30 +165,37 @@ function say(s){status.textContent=s;}
 function reset(){
  score=0;elapsed=0;won=false;camera=0;
  const gy=groundY();
+
  player={
   x:140,y:gy-42,vx:0,vy:0,w:36,h:42,ground:true,
-  face:1,color:'#ff5ca8',dashTimer:0,dashCd:0,prevX:140,prevY:gy-42
+  face:1,color:'#ff5ca8',prevX:140,prevY:gy-42,jumpWasDown:false
  };
+
  player2={
   x:92,y:gy-42,vx:0,vy:0,w:36,h:42,ground:true,
-  face:1,color:'#72f1c5',dashTimer:0,dashCd:0,prevX:92,prevY:gy-42
+  face:1,color:'#72f1c5',prevX:92,prevY:gy-42,jumpWasDown:false
  };
- keys2={};
- items=[];
- hazards=[];
 
- // Рулоны находятся между пончиками, а не рядом с ними.
- const itemPositions=[315,510,705,900,1095,1290,1485,1680];
- itemPositions.forEach((x,i)=>{
-  items.push({x,offsetY:-25,got:false,phase:i*.85});
+ keys={};keys2={};
+ items=[];hazards=[];
+
+ // Монеты расположены между пончиками.
+ const coinPositions=[315,510,705,900,1095,1290,1485,1680];
+ coinPositions.forEach((x,i)=>{
+  items.push({x,offsetY:-42,got:false,phase:i*.85});
  });
 
- // Пончики стоят на земле. Между ними остаётся место для рулонов.
+ // Пончики — препятствия на земле.
  for(let i=0;i<11;i++){
   hazards.push({x:220+i*195,w:48,h:36,phase:i*1.7});
  }
- document.getElementById('score').textContent='🧻 0 / '+TOTAL_ROLLS;
+
+ updateScore();
  document.getElementById('time').textContent='⏱ 00:00';
+}
+
+function updateScore(){
+ document.getElementById('score').textContent='🪙 '+score+' / '+TOTAL_COINS;
 }
 
 function startGame(two){
@@ -209,41 +213,46 @@ function startGame(two){
 document.getElementById('start').onclick=()=>startGame(false);
 
 document.getElementById('host').onclick=()=>{
- if(!window.Peer){say('Нет соединения с сервисом контроллеров. Можно играть одной.');return;}
+ if(!window.Peer){say('Нет соединения. Можно играть одной.');return;}
  if(peer)peer.destroy();
  connections=[];
  peer=new Peer();
+
  peer.on('open',id=>{
-  hostPeer=id;
   document.getElementById('joinPanel').style.display='block';
   document.getElementById('room').textContent=id;
   const url=location.href.split('?')[0]+'?join=1&room='+encodeURIComponent(id);
   const qr=document.getElementById('qr');
   qr.src='https://api.qrserver.com/v1/create-qr-code/?size=180x180&data='+encodeURIComponent(url);
   qr.style.display='block';
-  say('Комната готова. Отсканируй QR на телефоне.');
+  say('Комната готова. Отсканируй QR на втором телефоне.');
  });
+
  peer.on('connection',c=>{
   const slot=connections.length+1;
   if(slot>2){c.close();return;}
   connections.push(c);
+
   c.on('open',()=>{
    c.send({type:'slot',slot});
-   say('Подключено телефонов: '+connections.length+'. Нажми «НАЧАТЬ ИГРУ».');
+   say('Телефон подключён. Нажми «НАЧАТЬ ИГРУ».');
    const startBtn=document.getElementById('start');
    startBtn.textContent='НАЧАТЬ ИГРУ';
    startBtn.onclick=()=>startGame(true);
   });
+
   c.on('data',d=>{
    if(d&&d.type==='input'){
     if(slot===1)keys=d.keys||{};
     else keys2=d.keys||{};
    }
   });
+
   c.on('close',()=>{
    if(slot===1)keys={};else keys2={};
   });
  });
+
  peer.on('error',e=>say('Связь не установлена: '+e.type+'. Можно играть одной.'));
 };
 
@@ -258,6 +267,7 @@ document.getElementById('connect').onclick=()=>{
  const id=document.getElementById('roomInput').value.trim();
  if(!id)return say('Введи код комнаты.');
  if(peer)peer.destroy();
+
  peer=new Peer();
  peer.on('open',()=>{
   conn=peer.connect(id);
@@ -272,21 +282,22 @@ document.getElementById('connect').onclick=()=>{
    updateOrientation();
   });
   conn.on('data',d=>{
-   if(d&&d.type==='slot')say('Ты игрок №'+d.slot+'. Используй джойстик и кнопки.');
+   if(d&&d.type==='slot')say('Ты игрок №'+d.slot+'. Используй джойстик и прыжок.');
   });
   conn.on('close',()=>say('Соединение с игрой потеряно.'));
  });
- peer.on('error',()=>say('Не удалось подключиться. Проверь код и Wi-Fi.'));
+ peer.on('error',()=>say('Не удалось подключиться. Проверь код комнаты.'));
 };
 
 function sendKeys(){
  if(conn&&conn.open)conn.send({type:'input',keys:{...keys}});
 }
+
 function setKeyState(k,v){
  if(keys[k]!==v){keys[k]=v;sendKeys();}
 }
 
-// Управление джойстиком. Он не управляет прыжком.
+// Джойстик управляет только горизонтальным движением.
 const joyBase=document.getElementById('joyBase');
 const joyKnob=document.getElementById('joyKnob');
 let joyPointer=null,joyCenter={x:0,y:0};
@@ -299,6 +310,7 @@ function resetJoy(){
  keys.right=false;
  sendKeys();
 }
+
 joyBase.addEventListener('pointerdown',e=>{
  e.preventDefault();
  joyPointer=e.pointerId;
@@ -306,121 +318,104 @@ joyBase.addEventListener('pointerdown',e=>{
  const r=joyBase.getBoundingClientRect();
  joyCenter={x:r.left+r.width/2,y:r.top+r.height/2};
 });
+
 joyBase.addEventListener('pointermove',e=>{
  if(e.pointerId!==joyPointer)return;
- const dx=e.clientX-joyCenter.x,dy=e.clientY-joyCenter.y;
- const dist=Math.hypot(dx,dy)||1;
- const clamped=Math.min(dist,joyMax);
- joyKnob.style.transform=`translate(${dx/dist*clamped}px,${dy/dist*clamped}px)`;
+ const dx=e.clientX-joyCenter.x;
+ const clamped=Math.max(-joyMax,Math.min(joyMax,dx));
+ joyKnob.style.transform=`translate(${clamped}px,0px)`;
  keys.left=dx<-14;
  keys.right=dx>14;
  sendKeys();
 });
+
 ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>{
  joyBase.addEventListener(ev,e=>{
   if(e.pointerId===joyPointer)resetJoy();
  });
 });
 
-// Правая панель: независимый мультитач и перетаскивание между кнопками.
+// Отдельная кнопка прыжка.
 const rightControls=document.getElementById('rightControls');
 const btnJump=document.getElementById('btnJump');
-const btnDash=document.getElementById('btnDash');
-const activeRightPointers=new Map();
+let jumpPointers=new Set();
 
-function hitRightButton(x,y){
- const jr=btnJump.getBoundingClientRect();
- const dr=btnDash.getBoundingClientRect();
- const pad=10;
- if(x>=jr.left-pad&&x<=jr.right+pad&&y>=jr.top-pad&&y<=jr.bottom+pad)return 'jump';
- if(x>=dr.left-pad&&x<=dr.right+pad&&y>=dr.top-pad&&y<=dr.bottom+pad)return 'dash';
- return null;
+function syncJump(){
+ const pressed=jumpPointers.size>0;
+ btnJump.classList.toggle('active',pressed);
+ setKeyState('jump',pressed);
 }
-function syncRightButtons(){
- let jumpHeld=false,dashHeld=false;
- for(const action of activeRightPointers.values()){
-  if(action==='jump')jumpHeld=true;
-  if(action==='dash')dashHeld=true;
- }
- btnJump.classList.toggle('active',jumpHeld);
- btnDash.classList.toggle('active',dashHeld);
- setKeyState('jump',jumpHeld);
- setKeyState('dash',dashHeld);
-}
-rightControls.addEventListener('pointerdown',e=>{
+
+btnJump.addEventListener('pointerdown',e=>{
  e.preventDefault();
- rightControls.setPointerCapture(e.pointerId);
- const action=hitRightButton(e.clientX,e.clientY);
- if(action){activeRightPointers.set(e.pointerId,action);syncRightButtons();}
+ btnJump.setPointerCapture(e.pointerId);
+ jumpPointers.add(e.pointerId);
+ syncJump();
 });
-rightControls.addEventListener('pointermove',e=>{
- if(!activeRightPointers.has(e.pointerId))return;
- const action=hitRightButton(e.clientX,e.clientY);
- if(action)activeRightPointers.set(e.pointerId,action);
- else activeRightPointers.delete(e.pointerId);
- syncRightButtons();
-});
+
 ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>{
- rightControls.addEventListener(ev,e=>{
-  if(activeRightPointers.delete(e.pointerId))syncRightButtons();
+ btnJump.addEventListener(ev,e=>{
+  if(jumpPointers.delete(e.pointerId))syncJump();
  });
 });
 
 function releaseAllControls(){
- activeRightPointers.clear();
+ jumpPointers.clear();
  btnJump.classList.remove('active');
- btnDash.classList.remove('active');
  if(joyPointer!==null)resetJoy();
- keys.left=false;keys.right=false;keys.jump=false;keys.dash=false;
+ keys={left:false,right:false,jump:false};
  keys2={};
  sendKeys();
 }
 
 // Клавиатура для компьютера.
 addEventListener('keydown',e=>{
- const k={ArrowLeft:'left',ArrowRight:'right',Space:'jump',ShiftLeft:'dash',ShiftRight:'dash'}[e.code];
+ const k={ArrowLeft:'left',ArrowRight:'right',Space:'jump'}[e.code];
  if(k){e.preventDefault();keys[k]=true;sendKeys();}
 });
+
 addEventListener('keyup',e=>{
- const k={ArrowLeft:'left',ArrowRight:'right',Space:'jump',ShiftLeft:'dash',ShiftRight:'dash'}[e.code];
+ const k={ArrowLeft:'left',ArrowRight:'right',Space:'jump'}[e.code];
  if(k){keys[k]=false;sendKeys();}
 });
+
 addEventListener('blur',releaseAllControls);
 
-function itemWorldY(it,gy){
+function coinWorldY(it,gy){
  return gy+it.offsetY+Math.sin(elapsed*3.4+it.phase)*4;
 }
 
-// Золотой рулон — увеличен для лучшей видимости.
-function drawGoldenRoll(x,y){
+// Золотая монета.
+function drawCoin(x,y){
  ctx.save();
  ctx.translate(x,y);
- const glow=ctx.createRadialGradient(0,0,4,0,0,38);
- glow.addColorStop(0,'rgba(255,224,102,.8)');
+
+ const glow=ctx.createRadialGradient(0,0,3,0,0,34);
+ glow.addColorStop(0,'rgba(255,230,110,.75)');
  glow.addColorStop(1,'rgba(255,209,102,0)');
  ctx.fillStyle=glow;
- ctx.beginPath();ctx.arc(0,0,38,0,Math.PI*2);ctx.fill();
+ ctx.beginPath();ctx.arc(0,0,34,0,Math.PI*2);ctx.fill();
 
- ctx.fillStyle='#fff5cf';
- ctx.strokeStyle='#c88a1e';
- ctx.lineWidth=1.8;
- ctx.beginPath();
- ctx.moveTo(7,11);ctx.quadraticCurveTo(25,17,20,33);
- ctx.lineTo(8,29);ctx.quadraticCurveTo(11,19,2,13);
- ctx.closePath();ctx.fill();ctx.stroke();
+ const grad=ctx.createLinearGradient(-15,-18,15,18);
+ grad.addColorStop(0,'#fff3a0');
+ grad.addColorStop(.4,'#ffd43b');
+ grad.addColorStop(1,'#c47b08');
 
- const grad=ctx.createLinearGradient(-18,-16,18,16);
- grad.addColorStop(0,'#ffe885');
- grad.addColorStop(.5,'#f4b41a');
- grad.addColorStop(1,'#b8740c');
  ctx.fillStyle=grad;
- ctx.beginPath();ctx.roundRect(-18,-16,36,32,11);ctx.fill();
- ctx.strokeStyle='#fff3b0';ctx.lineWidth=2;ctx.stroke();
+ ctx.strokeStyle='#fff0a0';
+ ctx.lineWidth=2.5;
+ ctx.beginPath();ctx.arc(0,0,17,0,Math.PI*2);ctx.fill();ctx.stroke();
 
- ctx.fillStyle='#fffaf0';
- ctx.beginPath();ctx.ellipse(10,0,9,13,0,0,Math.PI*2);ctx.fill();
- ctx.fillStyle='#4e3510';
- ctx.beginPath();ctx.ellipse(10,0,3.5,5.5,0,0,Math.PI*2);ctx.fill();
+ ctx.strokeStyle='#a86b08';
+ ctx.lineWidth=2;
+ ctx.beginPath();ctx.arc(0,0,10,0,Math.PI*2);ctx.stroke();
+
+ ctx.fillStyle='#fff8c9';
+ ctx.font='bold 17px sans-serif';
+ ctx.textAlign='center';
+ ctx.textBaseline='middle';
+ ctx.fillText('$',0,1);
+
  ctx.restore();
 }
 
@@ -438,7 +433,6 @@ function drawExitDoor(gx,gy){
  ctx.restore();
 }
 
-// Сохраняем прежний простой мультяшный образ утки.
 function drawDuck(p,cam,gy){
  const x=p.x-cam;
  ctx.save();
@@ -464,6 +458,7 @@ function drawDuck(p,cam,gy){
 function draw(){
  const gy=groundY();
  ctx.clearRect(0,0,W,H);
+
  const sky=ctx.createLinearGradient(0,0,0,H);
  sky.addColorStop(0,'#2b2459');
  sky.addColorStop(.55,'#7f4f8f');
@@ -476,6 +471,7 @@ function draw(){
   ctx.fillStyle='#fff4dc88';
   ctx.beginPath();ctx.ellipse(x,y,48,18,0,0,Math.PI*2);ctx.fill();
  }
+
  ctx.fillStyle='#4fb89b';
  ctx.beginPath();ctx.ellipse(W*.55,H*.69,W*.85,82,0,0,Math.PI*2);ctx.fill();
 
@@ -491,74 +487,65 @@ function draw(){
   for(const it of items){
    if(it.got)continue;
    const sx=it.x-camera;
-   if(sx>-60&&sx<W+60)drawGoldenRoll(sx,itemWorldY(it,gy));
+   if(sx>-60&&sx<W+60)drawCoin(sx,coinWorldY(it,gy));
   }
 
   for(const h of hazards){
    const sx=h.x-camera;
    if(sx>-60&&sx<W+60){
-    const hy=gy-5+Math.sin(elapsed*3+h.phase)*3;
+    const hy=gy+4+Math.sin(elapsed*3+h.phase)*2;
     ctx.font='38px serif';
     ctx.textAlign='center';
     ctx.textBaseline='bottom';
     ctx.fillText('🍩',sx,hy);
    }
   }
+
   drawDuck(player,camera,gy);
   if(twoPlayerMode&&player2)drawDuck(player2,camera,gy);
  }
 }
 
-// Физика: прыжок и рывок могут работать вместе.
-// Рывок не отключает вертикальную скорость и гравитацию.
+// Движение и прыжок без рывка.
 function stepEntity(p,k,dt,gy){
  const accel=.55,speed=5.2;
  p.prevX=p.x;p.prevY=p.y;
 
- if(p.dashCd>0)p.dashCd=Math.max(0,p.dashCd-dt);
- if(p.dashTimer>0)p.dashTimer=Math.max(0,p.dashTimer-dt);
-
  if(k.left)p.face=-1;
  if(k.right)p.face=1;
 
- if(k.jump&&p.ground){
+ // Прыжок срабатывает при нажатии, а не от постоянного удержания.
+ if(k.jump&&!p.jumpWasDown&&p.ground){
   p.vy=-12;
   p.ground=false;
  }
+ p.jumpWasDown=!!k.jump;
 
- if(k.dash&&p.dashCd<=0&&p.dashTimer<=0){
-  p.dashTimer=.16;
-  p.dashCd=.65;
-  p.vx=p.face*12.5;
- }
+ if(k.left)p.vx-=accel;
+ if(k.right)p.vx+=accel;
+ if(!k.left&&!k.right)p.vx*=.82;
+ else p.vx*=.92;
 
- if(p.dashTimer>0){
-  p.vx=p.face*12.5;
- }else{
-  if(k.left)p.vx-=accel;
-  if(k.right)p.vx+=accel;
-  p.vx*=.86;
-  p.vx=Math.max(-speed,Math.min(speed,p.vx));
- }
-
+ p.vx=Math.max(-speed,Math.min(speed,p.vx));
  p.vy+=.55;
+
  p.x+=p.vx;
  p.y+=p.vy;
 
  if(p.y+p.h>=gy){
-  p.y=gy-p.h;p.vy=0;p.ground=true;
+  p.y=gy-p.h;
+  p.vy=0;
+  p.ground=true;
  }else{
   p.ground=false;
  }
+
  p.x=Math.max(0,Math.min(worldW-p.w,p.x));
 }
 
-// Настоящая проверка пересечения прямоугольников.
-// Не даёт пройти через пончик ни слева, ни справа.
 function checkHazards(p,gy){
  for(const h of hazards){
-  const hazardW=44;
-  const hazardH=34;
+  const hazardW=44,hazardH=34;
   const hx=h.x-hazardW/2;
   const hy=gy-hazardH;
 
@@ -566,8 +553,9 @@ function checkHazards(p,gy){
   const overlapY=p.y<hy+hazardH&&p.y+p.h>hy;
   if(!overlapX||!overlapY)continue;
 
-  // Если утка прыгнула выше пончика, столкновения нет.
   const previousBottom=p.prevY+p.h;
+
+  // При приземлении сверху утка может оттолкнуться от пончика.
   if(previousBottom<=hy+5&&p.vy>=0){
    p.y=hy-p.h;
    p.vy=0;
@@ -575,64 +563,72 @@ function checkHazards(p,gy){
    continue;
   }
 
-  // Определяем сторону столкновения по предыдущей позиции.
+  // Боковое столкновение останавливает утку.
   const previousCenter=p.prevX+p.w/2;
-  if(previousCenter<=h.x){
-   p.x=hx-p.w;
-  }else{
-   p.x=hx+hazardW;
-  }
+  if(previousCenter<=h.x)p.x=hx-p.w;
+  else p.x=hx+hazardW;
+
   p.vx=0;
  }
 }
 
-function checkItems(p,gy){
+function checkCoins(p,gy){
  for(const it of items){
   if(it.got)continue;
-  const iy=itemWorldY(it,gy);
+
+  const iy=coinWorldY(it,gy);
   const dx=p.x+p.w/2-it.x;
   const dy=p.y+p.h/2-iy;
+
   if(Math.hypot(dx,dy)<54){
    it.got=true;
-   score=Math.min(TOTAL_ROLLS,score+1);
+   score=Math.min(TOTAL_COINS,score+1);
+   updateScore();
   }
  }
 }
 
 function update(dt){
  if(mode!=='game'||pausedForRotation)return;
+
  const gy=groundY();
  elapsed+=dt;
 
  stepEntity(player,keys,dt,gy);
  checkHazards(player,gy);
- checkItems(player,gy);
+ checkCoins(player,gy);
 
  let leadX=player.x;
+
  if(twoPlayerMode&&player2){
   stepEntity(player2,keys2,dt,gy);
   checkHazards(player2,gy);
-  checkItems(player2,gy);
+  checkCoins(player2,gy);
   leadX=Math.max(player.x,player2.x);
  }
 
  camera=Math.max(0,Math.min(Math.max(0,worldW-W),leadX-W*.32));
- document.getElementById('score').textContent='🧻 '+score+' / '+TOTAL_ROLLS;
- const sec=Math.floor(elapsed);
- document.getElementById('time').textContent='⏱ '+String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0');
 
- if(score>=TOTAL_ROLLS&&leadX>=worldW-110&&!won){
-  won=true;mode='won';
+ const sec=Math.floor(elapsed);
+ document.getElementById('time').textContent=
+  '⏱ '+String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0');
+
+ if(score>=TOTAL_COINS&&leadX>=worldW-110&&!won){
+  won=true;
+  mode='won';
   overlay.style.display='grid';
   syncTouchVisibility();
+
   overlay.querySelector('h1').textContent='ТЫ СПАСЛА ОСТРОВ!';
-  overlay.querySelector('p').textContent='Все 8 золотых рулонов собраны, а дверь открыта. 🏆';
+  overlay.querySelector('p').textContent='Все 8 золотых монет собраны! Ты добралась до двери! 🏆';
+
   const startBtn=document.getElementById('start');
   startBtn.textContent='ИГРАТЬ ЕЩЁ';
   startBtn.style.display='inline-block';
+
   startBtn.onclick=()=>{
    overlay.querySelector('h1').textContent='ОСТРОВ НЕЛЕПОСТЕЙ';
-   overlay.querySelector('p').textContent='Собери 8 золотых рулонов туалетной бумаги, уворачивайся от злых пончиков и доберись до двери выхода.';
+   overlay.querySelector('p').textContent='Научись управлять уткой, перепрыгивай злые пончики, собирай золотые монеты и доберись до двери!';
    startBtn.onclick=()=>startGame(false);
    startGame(twoPlayerMode);
   };
