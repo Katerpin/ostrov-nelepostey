@@ -23,7 +23,8 @@
     #status{min-height:24px;color:var(--mint);font-weight:700}
     .small{font-size:12px;color:#c5bedf}
     #joinPanel{display:none;margin-top:12px}
-    #touch{position:fixed;inset:auto 0 18px;display:none;justify-content:space-between;align-items:flex-end;padding:0 22px;pointer-events:none}
+    #touch{position:fixed;inset:auto 0 18px;display:none;justify-content:space-between;align-items:flex-end;padding:0 22px;pointer-events:none;z-index:20}
+    body.controller-active #touch{display:flex}
     .joy-base{position:relative;width:132px;height:132px;border-radius:50%;background:#17152dcc;border:2px solid #ffffff55;pointer-events:auto;touch-action:none;user-select:none;box-shadow:0 10px 30px #0008}
     .joy-knob{position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px 0 0 -28px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe49e,var(--yellow));border:2px solid #fff;box-shadow:0 6px 16px #0008;transition:transform .04s linear}
     .pad{display:flex;gap:12px;pointer-events:auto;align-items:center}
@@ -32,7 +33,6 @@
     .touchbtn.jump-mid{background:#2d2754e6;border-color:var(--yellow)}
     .touchbtn.dash-btn{background:#3a1d4be6;border-color:var(--mint)}
     #qr{width:112px;height:112px;background:white;padding:5px;border-radius:8px;display:none;margin:10px auto}
-    @media (pointer:coarse){#touch{display:flex}}
   </style>
 </head>
 <body>
@@ -95,7 +95,7 @@
       for(let i=0;i<8;i++)items.push({x:300+i*260,y:groundY()-70-(i%3)*55,got:false});
       for(let i=0;i<11;i++)hazards.push({x:210+i*205,y:groundY()-25,w:36,h:25,phase:i*1.7});
     }
-    function startGame(two){twoPlayerMode=!!two;mode='game';overlay.style.display='none';reset();}
+    function startGame(two){twoPlayerMode=!!two;mode='game';document.body.classList.remove('controller-active');overlay.style.display='none';reset();}
     function say(s){status.textContent=s}
 
     document.getElementById('start').onclick=()=>startGame(false);
@@ -154,8 +154,8 @@
           document.getElementById('phoneJoin').style.display='none';
           overlay.style.display='none';
           mode='controller';
+          document.body.classList.add('controller-active');
           document.getElementById('hud').style.display='none';
-          document.getElementById('touch').style.display='flex';
         });
         conn.on('data',d=>{if(d&&d.type==='slot')say('Ты игрок №'+d.slot+'. Используй джойстик и кнопки.');});
       });
