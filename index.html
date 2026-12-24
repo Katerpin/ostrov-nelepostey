@@ -23,7 +23,9 @@
     #status{min-height:24px;color:var(--mint);font-weight:700}
     .small{font-size:12px;color:#c5bedf}
     #joinPanel{display:none;margin-top:12px}
-    #touch{position:fixed;inset:auto 0 18px;display:none;justify-content:space-between;align-items:flex-end;padding:0 18px;pointer-events:none}
+    #touch{position:fixed;inset:auto 0 18px;display:none;justify-content:space-between;align-items:flex-end;padding:0 22px;pointer-events:none}
+    .joy-base{position:relative;width:132px;height:132px;border-radius:50%;background:#17152dcc;border:2px solid #ffffff55;pointer-events:auto;touch-action:none;user-select:none;box-shadow:0 10px 30px #0008}
+    .joy-knob{position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px 0 0 -28px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe49e,var(--yellow));border:2px solid #fff;box-shadow:0 6px 16px #0008;transition:transform .04s linear}
     .pad{display:flex;gap:12px;pointer-events:auto;align-items:center}
     .touchbtn{width:68px;height:68px;border-radius:50%;background:#17152dcc;border:2px solid #fff9;color:white;font-size:25px;touch-action:none;user-select:none}
     .touchbtn:active{background:var(--pink)}
@@ -60,16 +62,15 @@
         <br><button class="secondary" id="connect">ПОДКЛЮЧИТЬСЯ</button>
       </div>
       <div id="status"></div>
-      <p class="small">Прототип 0.1 · ◀/▶ движение, ⬆ прыжок, ⚡ короткий рывок с паузой.</p>
+      <p class="small">Прототип 0.1 · Джойстик слева (свайп вверх — прыжок), ⬆ прыжок, ⚡ рывок с паузой.</p>
     </div>
   </div>
   <div id="touch">
-    <div class="pad">
-      <button class="touchbtn" data-key="left">◀</button>
-      <button class="touchbtn jump-mid" data-key="jump">⬆</button>
-      <button class="touchbtn" data-key="right">▶</button>
+    <div class="joy-base" id="joyBase" aria-label="Джойстик">
+      <div class="joy-knob" id="joyKnob"></div>
     </div>
     <div class="pad">
+      <button class="touchbtn jump-mid" data-key="jump">⬆</button>
       <button class="touchbtn dash-btn" data-key="dash">⚡</button>
     </div>
   </div>
@@ -77,7 +78,7 @@
   <script>
   (() => {
     const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
-    let W=innerWidth,H=innerHeight,dpr=Math.min(devicePixelRatio||1,2);
+    let W=innerWidth,H=innerHeight,dpr=Math.min(devicePixelRatio||1,3);
     function resize(){W=innerWidth;H=innerHeight;canvas.width=W*dpr;canvas.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0)}
     addEventListener('resize',resize);resize();
     const overlay=document.getElementById('overlay'),status=document.getElementById('status');
@@ -156,12 +157,45 @@
           document.getElementById('hud').style.display='none';
           document.getElementById('touch').style.display='flex';
         });
-        conn.on('data',d=>{if(d&&d.type==='slot')say('Ты игрок №'+d.slot+'. Используй кнопки ниже.');});
+        conn.on('data',d=>{if(d&&d.type==='slot')say('Ты игрок №'+d.slot+'. Используй джойстик и кнопки.');});
       });
       peer.on('error',()=>say('Не удалось подключиться. Проверь код и Wi-Fi.'));
     };
 
-    function input(k,v){keys[k]=v;if(conn&&conn.open)conn.send({type:'input',keys:{...keys}});}
+    function sendKeys(){if(conn&&conn.open)conn.send({type:'input',keys:{...keys}});}
+    function input(k,v){keys[k]=v;sendKeys();}
+
+    // Виртуальный джойстик
+    const joyBase=document.getElementById('joyBase'),joyKnob=document.getElementById('joyKnob');
+    let joyPointer=null,joyCenter={x:0,y:0};
+    const joyMax=38;
+    function resetJoy(){
+      joyPointer=null;
+      joyKnob.style.transform='translate(0px,0px)';
+      keys.left=false;keys.right=false;keys.jump=false;
+      sendKeys();
+    }
+    joyBase.addEventListener('pointerdown',e=>{
+      e.preventDefault();
+      joyPointer=e.pointerId;
+      joyBase.setPointerCapture(joyPointer);
+      const r=joyBase.getBoundingClientRect();
+      joyCenter={x:r.left+r.width/2,y:r.top+r.height/2};
+    });
+    joyBase.addEventListener('pointermove',e=>{
+      if(e.pointerId!==joyPointer)return;
+      const dx=e.clientX-joyCenter.x,dy=e.clientY-joyCenter.y;
+      const dist=Math.hypot(dx,dy)||1;
+      const clamped=Math.min(dist,joyMax);
+      const nx=(dx/dist)*clamped,ny=(dy/dist)*clamped;
+      joyKnob.style.transform=`translate(${nx}px,${ny}px)`;
+      keys.left=dx<-14;
+      keys.right=dx>14;
+      keys.jump=dy<-24;
+      sendKeys();
+    });
+    ['pointerup','pointercancel'].forEach(ev=>joyBase.addEventListener(ev,e=>{if(e.pointerId===joyPointer)resetJoy();}));
+
     document.querySelectorAll('.touchbtn').forEach(b=>{
       const k=b.dataset.key;
       b.addEventListener('pointerdown',e=>{e.preventDefault();input(k,true)});
@@ -172,14 +206,14 @@
 
     function draw(){
       ctx.clearRect(0,0,W,H);
-      let sky=ctx.createLinearGradient(0,0,0,H);sky.addColorStop(0,'#38316b');sky.addColorStop(1,'#e879a9');ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
-      for(let i=0;i<9;i++){let x=((i*197-camera*.18)%(W+180)+W+180)%(W+180)-70,y=70+(i%4)*48;ctx.fillStyle='#fff4dc88';ctx.beginPath();ctx.ellipse(x,y,45,17,0,0,Math.PI*2);ctx.fill();}
-      ctx.fillStyle='#6bceae';ctx.beginPath();ctx.ellipse(W*.55,H*.68,W*.8,75,0,0,Math.PI*2);ctx.fill();
-      ctx.fillStyle='#34305b';ctx.fillRect(0,groundY(),W,H-groundY());
-      ctx.fillStyle='#72f1c5';ctx.fillRect(0,groundY(),W,9);
+      let sky=ctx.createLinearGradient(0,0,0,H);sky.addColorStop(0,'#2b2459');sky.addColorStop(.55,'#7f4f8f');sky.addColorStop(1,'#f28db3');ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
+      for(let i=0;i<9;i++){let x=((i*197-camera*.18)%(W+180)+W+180)%(W+180)-70,y=70+(i%4)*48;ctx.fillStyle='#fff4dc88';ctx.beginPath();ctx.ellipse(x,y,48,18,0,0,Math.PI*2);ctx.fill();}
+      ctx.fillStyle='#4fb89b';ctx.beginPath();ctx.ellipse(W*.55,H*.69,W*.85,82,0,0,Math.PI*2);ctx.fill();
+      let earth=ctx.createLinearGradient(0,groundY(),0,H);earth.addColorStop(0,'#3b3469');earth.addColorStop(1,'#18152d');ctx.fillStyle=earth;ctx.fillRect(0,groundY(),W,H-groundY());
+      ctx.fillStyle='#72f1c5';ctx.fillRect(0,groundY(),W,10);
       if(mode==='game'){
-        for(let it of items){if(!it.got){let x=it.x-camera;if(x>-40&&x<W+40){ctx.font='28px serif';ctx.fillText('🍌',x,it.y);}}}
-        for(let h of hazards){let x=h.x-camera;if(x>-50&&x<W+50){ctx.font='30px serif';ctx.fillText('🍩',x,groundY()-5+Math.sin(elapsed*3+h.phase)*8);}}
+        for(let it of items){if(!it.got){let x=it.x-camera;if(x>-40&&x<W+40){ctx.font='30px serif';ctx.fillText('🍌',x,it.y);}}}
+        for(let h of hazards){let x=h.x-camera;if(x>-50&&x<W+50){ctx.font='32px serif';ctx.fillText('🍩',x,groundY()-5+Math.sin(elapsed*3+h.phase)*8);}}
         drawPlayer(player,camera);
         if(twoPlayerMode&&player2)drawPlayer(player2,camera);
         let gx=worldW-camera;if(gx>-50&&gx<W+80){ctx.fillStyle='#ffd166';ctx.fillRect(gx,groundY()-100,20,100);ctx.fillText('🚪',gx-10,groundY()-110);}
@@ -187,18 +221,17 @@
     }
     function drawPlayer(p,cam){
       let x=p.x-cam;
-      ctx.fillStyle=p.color;ctx.beginPath();ctx.roundRect(x,p.y,p.w,p.h,12);ctx.fill();
-      ctx.fillStyle='#211b3c';ctx.beginPath();ctx.arc(x+23,p.y+13,3,0,7);ctx.fill();
-      ctx.font='23px serif';ctx.fillText('🦆',x-5,p.y+26);
+      ctx.fillStyle='#00000044';ctx.beginPath();ctx.ellipse(x+p.w/2,groundY()+2,20,5,0,0,Math.PI*2);ctx.fill();
+      ctx.strokeStyle='#ffffffaa';ctx.lineWidth=2;
+      ctx.fillStyle=p.color+'66';ctx.beginPath();ctx.roundRect(x,p.y,p.w,p.h,12);ctx.fill();ctx.stroke();
+      ctx.font='28px serif';ctx.fillText('🦆',x-4,p.y+30);
     }
     function stepEntity(p,k,dt){
       const accel=.55,speed=5.2;
       if(p.dashCd>0)p.dashCd=Math.max(0,p.dashCd-dt);
       if(k.dash&&p.dashCd<=0&&p.dashTimer<=0){p.dashTimer=.16;p.dashCd=.65;p.vx=p.face*12.5;}
-      if(p.dashTimer>0){
-        p.dashTimer=Math.max(0,p.dashTimer-dt);
-        p.vy=0;
-      } else {
+      if(p.dashTimer>0){p.dashTimer=Math.max(0,p.dashTimer-dt);p.vy=0;}
+      else{
         if(k.left){p.vx-=accel;p.face=-1}
         if(k.right){p.vx+=accel;p.face=1}
         p.vx*=.86;p.vx=Math.max(-speed,Math.min(speed,p.vx));
@@ -210,28 +243,17 @@
       p.x=Math.max(0,Math.min(worldW-40,p.x));
     }
     function checkHazards(p){
-      for(let h of hazards){
-        if(Math.abs(p.x-h.x)<30&&p.y+p.h>groundY()-50){p.x=Math.max(0,p.x-4);p.vx=-p.vx*.6;}
-      }
+      for(let h of hazards){if(Math.abs(p.x-h.x)<30&&p.y+p.h>groundY()-50){p.x=Math.max(0,p.x-4);p.vx=-p.vx*.6;}}
     }
     function checkItems(p){
-      for(let it of items){
-        if(!it.got&&Math.abs(p.x-it.x)<38&&Math.abs(p.y-it.y)<65){it.got=true;score++;}
-      }
+      for(let it of items){if(!it.got&&Math.abs(p.x-it.x)<38&&Math.abs(p.y-it.y)<65){it.got=true;score++;}}
     }
     function update(dt){
       if(mode!=='game')return;
       elapsed=(performance.now()-startedAt)/1000;
-      stepEntity(player,keys,dt);
-      checkHazards(player);
-      checkItems(player);
+      stepEntity(player,keys,dt);checkHazards(player);checkItems(player);
       let leadX=player.x;
-      if(twoPlayerMode&&player2){
-        stepEntity(player2,keys2,dt);
-        checkHazards(player2);
-        checkItems(player2);
-        leadX=Math.max(player.x,player2.x);
-      }
+      if(twoPlayerMode&&player2){stepEntity(player2,keys2,dt);checkHazards(player2);checkItems(player2);leadX=Math.max(player.x,player2.x);}
       camera=Math.max(0,Math.min(worldW-W,leadX-W*.32));
       document.getElementById('score').textContent='⭐ '+score+' / 8';
       let sec=Math.floor(elapsed);
@@ -241,13 +263,8 @@
         overlay.querySelector('h1').textContent='ТЫ СПАСЛА ОСТРОВ!';
         overlay.querySelector('p').textContent='Поздравляем! Главный приз — золотой банан в натуральную величину. 🏆';
         const startBtn=document.getElementById('start');
-        startBtn.textContent='ИГРАТЬ ЕЩЁ';
-        startBtn.style.display='inline-block';
-        startBtn.onclick=()=>{
-          overlay.querySelector('h1').textContent='ОСТРОВ НЕЛЕПОСТЕЙ';
-          overlay.querySelector('p').textContent='Собери 8 золотых бананов, уворачивайся от злых пончиков и найди выход.';
-          startGame(twoPlayerMode);
-        };
+        startBtn.textContent='ИГРАТЬ ЕЩЁ';startBtn.style.display='inline-block';
+        startBtn.onclick=()=>{overlay.querySelector('h1').textContent='ОСТРОВ НЕЛЕПОСТЕЙ';overlay.querySelector('p').textContent='Собери 8 золотых бананов, уворачивайся от злых пончиков и найди выход.';startGame(twoPlayerMode);};
       }
     }
     function loop(t){let dt=Math.min(.033,(t-last)/1000||.016);last=t;update(dt);draw();requestAnimationFrame(loop)}
