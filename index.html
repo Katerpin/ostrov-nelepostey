@@ -1,586 +1,660 @@
+
 <!doctype html>
 <html lang="ru">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-  <meta name="theme-color" content="#17152d">
-  <title>Остров нелепостей — 0.5</title>
-  <style>
-    :root{--bg:#17152d;--panel:#242044;--ink:#fff8df;--pink:#ff5ca8;--mint:#72f1c5;--yellow:#ffd166}
-    *{box-sizing:border-box}
-    body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,Segoe UI,sans-serif;overflow:hidden}
-    #game{display:block;width:100vw;height:100vh;background:#25234a}
-    #hud{position:fixed;inset:12px 14px auto;display:flex;justify-content:space-between;gap:12px;pointer-events:none;text-shadow:0 2px 4px #000;z-index:5}
-    .pill{background:#17152ddd;border:1px solid #ffffff35;border-radius:999px;padding:8px 13px;font-weight:800;font-size:clamp(12px,2vw,18px)}
-    #overlay{position:fixed;inset:0;display:grid;place-items:center;background:#100e25bb;padding:18px;z-index:10}
-    .card{width:min(720px,94vw);max-height:92vh;overflow:auto;background:linear-gradient(145deg,#302958,#19172f);border:2px solid #ffffff30;border-radius:26px;padding:clamp(18px,4vw,34px);box-shadow:0 20px 70px #0009;text-align:center}
-    h1{font-size:clamp(28px,5vw,54px);line-height:1;margin:8px 0 14px;color:var(--yellow)}
-    p{font-size:clamp(14px,2vw,19px);line-height:1.45;color:#eee9ff}
-    button{border:0;border-radius:16px;padding:13px 20px;background:var(--pink);color:#24152d;font-size:17px;font-weight:900;cursor:pointer;margin:5px}
-    button.secondary{background:var(--mint)}
-    input{width:min(100%,360px);padding:14px;border-radius:12px;border:2px solid #8277b7;background:#100e25;color:white;font-size:17px;text-align:center}
-    #status{min-height:24px;color:var(--mint);font-weight:700}
-    .small{font-size:12px;color:#c5bedf}
-    #joinPanel{display:none;margin-top:12px}
-    #touch{position:fixed;inset:auto 0 18px;display:none;justify-content:space-between;align-items:flex-end;padding:0 22px;pointer-events:none;z-index:20}
-    body.touch-hud #touch,body.controller-active #touch{display:flex}
-    body.menu-open #touch{display:none!important}
-    .joy-base{position:relative;width:132px;height:132px;border-radius:50%;background:#17152dcc;border:2px solid #ffffff55;pointer-events:auto;touch-action:none;user-select:none;box-shadow:0 10px 30px #0008}
-    .joy-knob{position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px 0 0 -28px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe49e,var(--yellow));border:2px solid #fff;box-shadow:0 6px 16px #0008;transition:transform .04s linear}
-    .right-controls{position:relative;width:148px;height:176px;pointer-events:auto;touch-action:none;user-select:none}
-    .touchbtn{position:absolute;width:72px;height:72px;border-radius:50%;background:#17152dcc;border:2px solid #fff9;color:white;font-size:26px;touch-action:none;user-select:none;display:grid;place-items:center}
-    .touchbtn.dash-btn{top:0;right:6px;background:#3a1d4be6;border-color:var(--mint)}
-    .touchbtn.jump-btn{bottom:0;right:0;background:#2d2754e6;border-color:var(--yellow)}
-    .touchbtn.active{background:var(--pink);transform:scale(0.96)}
-    #qr{width:112px;height:112px;background:white;padding:5px;border-radius:8px;display:none;margin:10px auto}
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#17152d">
+<title>Остров нелепостей — 0.7</title>
+<style>
+:root{--bg:#17152d;--panel:#242044;--ink:#fff8df;--pink:#ff5ca8;--mint:#72f1c5;--yellow:#ffd166}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,Segoe UI,sans-serif;overflow:hidden;touch-action:none}
+#game{display:block;width:100vw;height:100dvh;background:#25234a}
+#hud{position:fixed;inset:max(12px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) auto max(14px,env(safe-area-inset-left));display:flex;justify-content:space-between;gap:8px;pointer-events:none;text-shadow:0 2px 4px #000;z-index:5}
+.pill{background:#17152ddd;border:1px solid #ffffff35;border-radius:999px;padding:8px 13px;font-weight:800;font-size:clamp(11px,2vw,18px)}
+#overlay{position:fixed;inset:0;display:grid;place-items:center;background:#100e25bb;padding:18px;z-index:10}
+.card{width:min(720px,94vw);max-height:92dvh;overflow:auto;background:linear-gradient(145deg,#302958,#19172f);border:2px solid #ffffff30;border-radius:26px;padding:clamp(18px,4vw,34px);box-shadow:0 20px 70px #0009;text-align:center}
+h1{font-size:clamp(28px,5vw,54px);line-height:1;margin:8px 0 14px;color:var(--yellow)}
+p{font-size:clamp(14px,2vw,19px);line-height:1.45;color:#eee9ff}
+button{border:0;border-radius:16px;padding:13px 20px;background:var(--pink);color:#24152d;font-size:17px;font-weight:900;cursor:pointer;margin:5px}
+button.secondary{background:var(--mint)}
+input{width:min(100%,360px);padding:14px;border-radius:12px;border:2px solid #8277b7;background:#100e25;color:white;font-size:17px;text-align:center}
+#status{min-height:24px;color:var(--mint);font-weight:700}
+.small{font-size:12px;color:#c5bedf}
+#joinPanel{display:none;margin-top:12px}
+#touch{position:fixed;inset:auto 0  max(14px,env(safe-area-inset-bottom));display:none;justify-content:space-between;align-items:flex-end;padding:0 max(22px,env(safe-area-inset-right)) 0 max(22px,env(safe-area-inset-left));pointer-events:none;z-index:20}
+body.touch-hud #touch,body.controller-active #touch{display:flex}
+body.menu-open #touch{display:none!important}
+.joy-base{position:relative;width:132px;height:132px;border-radius:50%;background:#17152dcc;border:2px solid #ffffff55;pointer-events:auto;touch-action:none;user-select:none;box-shadow:0 10px 30px #0008}
+.joy-knob{position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px 0 0 -28px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe49e,var(--yellow));border:2px solid #fff;box-shadow:0 6px 16px #0008;transition:transform .04s linear}
+.right-controls{position:relative;width:148px;height:176px;pointer-events:auto;touch-action:none;user-select:none}
+.touchbtn{position:absolute;width:72px;height:72px;border-radius:50%;background:#17152dcc;border:2px solid #fff9;color:white;font-size:26px;touch-action:none;user-select:none;display:grid;place-items:center}
+.touchbtn.dash-btn{top:0;right:6px;background:#3a1d4be6;border-color:var(--mint)}
+.touchbtn.jump-btn{bottom:0;right:0;background:#2d2754e6;border-color:var(--yellow)}
+.touchbtn.active{background:var(--pink);transform:scale(.96)}
+#qr{width:112px;height:112px;background:white;padding:5px;border-radius:8px;display:none;margin:10px auto}
+#rotate{display:none;position:fixed;inset:0;z-index:100;background:#100e25f5;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;font-size:23px;font-weight:900}
+#rotate .phone{font-size:76px;margin-bottom:18px}
+@media(max-height:500px){
+ .joy-base{width:112px;height:112px}
+ .joy-knob{width:48px;height:48px;margin:-24px 0 0 -24px}
+ .right-controls{height:150px}
+ .touchbtn{width:66px;height:66px}
+ .card{padding:12px 20px}
+}
+</style>
 </head>
 <body class="menu-open">
-  <canvas id="game"></canvas>
-  <div id="hud">
-    <div class="pill" id="level">ОСТРОВ НЕЛЕПОСТЕЙ</div>
-    <div class="pill" id="score">🧻 0 / 8</div>
-    <div class="pill" id="time">⏱ 00:00</div>
+<canvas id="game"></canvas>
+
+<div id="hud">
+ <div class="pill" id="level">ОСТРОВ НЕЛЕПОСТЕЙ</div>
+ <div class="pill" id="score">🧻 0 / 8</div>
+ <div class="pill" id="time">⏱ 00:00</div>
+</div>
+
+<div id="overlay">
+ <div class="card">
+  <div style="font-size:42px">🦆 🧻 🍩</div>
+  <h1>ОСТРОВ НЕЛЕПОСТЕЙ</h1>
+  <p>Собери 8 золотых рулонов туалетной бумаги, уворачивайся от злых пончиков и доберись до двери выхода.</p>
+  <button id="start">ИГРАТЬ ОДНОЙ</button>
+  <button class="secondary" id="host">ИГРАТЬ ВДВОЁМ</button>
+  <div id="joinPanel">
+   <p><b>Подключить телефоны</b></p>
+   <p>Отсканируй QR-код на iPhone или Android — код комнаты подставится автоматически.</p>
+   <div id="room" style="font-size:24px;font-weight:900;color:var(--yellow);letter-spacing:2px">—</div>
+   <img id="qr" alt="QR-код для подключения">
+   <p class="small">Если QR не появился, введи код вручную на втором телефоне.</p>
   </div>
-  <div id="overlay">
-    <div class="card">
-      <div style="font-size:42px">🦆 🧻 🍩</div>
-      <h1>ОСТРОВ НЕЛЕПОСТЕЙ</h1>
-      <p>Собери 8 золотых рулонов туалетной бумаги, уворачивайся от злых пончиков и доберись до двери выхода.</p>
-      <button id="start">ИГРАТЬ ОДНОЙ</button>
-      <button class="secondary" id="host">ИГРАТЬ ВДВОЁМ</button>
-      <div id="joinPanel">
-        <p><b>Подключить телефоны</b></p>
-        <p>Отсканируй QR-код на iPhone или Android — код комнаты подставится автоматически.</p>
-        <div id="room" style="font-size:24px;font-weight:900;color:var(--yellow);letter-spacing:2px">—</div>
-        <img id="qr" alt="QR-код для подключения">
-        <p class="small">Если QR не появился, введи код вручную на втором телефоне.</p>
-      </div>
-      <div id="phoneJoin" style="display:none">
-        <p><b>Подключение к телевизору</b></p>
-        <input id="roomInput" placeholder="Код комнаты">
-        <br><button class="secondary" id="connect">ПОДКЛЮЧИТЬСЯ</button>
-      </div>
-      <div id="status"></div>
-      <p class="small">Версия 0.5 · Джойстик слева, прыжок внизу справа, рывок выше прыжка (можно вести палец с прыжка на рывок).</p>
-    </div>
+  <div id="phoneJoin" style="display:none">
+   <p><b>Подключение к телевизору</b></p>
+   <input id="roomInput" placeholder="Код комнаты">
+   <br><button class="secondary" id="connect">ПОДКЛЮЧИТЬСЯ</button>
   </div>
-  <div id="touch">
-    <div class="joy-base" id="joyBase" aria-label="Джойстик">
-      <div class="joy-knob" id="joyKnob"></div>
-    </div>
-    <div class="right-controls" id="rightControls">
-      <button class="touchbtn dash-btn" id="btnDash" data-key="dash" aria-label="Рывок">⚡</button>
-      <button class="touchbtn jump-btn" id="btnJump" data-key="jump" aria-label="Прыжок">⬆</button>
-    </div>
-  </div>
-  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
-  <script>
-  (() => {
-    const canvas = document.getElementById('game');
-    const ctx = canvas.getContext('2d');
-    let W = innerWidth, H = innerHeight, dpr = Math.min(devicePixelRatio || 1, 3);
+  <div id="status"></div>
+  <p class="small">Версия 0.7 · Джойстик слева, прыжок и рывок справа. Можно вести палец с прыжка на рывок.</p>
+ </div>
+</div>
 
-    function resize() {
-      W = innerWidth;
-      H = innerHeight;
-      dpr = Math.min(devicePixelRatio || 1, 3);
-      canvas.width = Math.max(1, Math.floor(W * dpr));
-      canvas.height = Math.max(1, Math.floor(H * dpr));
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    }
-    addEventListener('resize', resize);
-    resize();
+<div id="rotate">
+ <div class="phone">📱↻</div>
+ <div>ПОВЕРНИ ТЕЛЕФОН</div>
+ <p>Для игры нужен горизонтальный экран</p>
+</div>
 
-    const overlay = document.getElementById('overlay');
-    const status = document.getElementById('status');
-    const isTouchDevice = () => matchMedia('(pointer:coarse)').matches || navigator.maxTouchPoints > 0;
+<div id="touch">
+ <div class="joy-base" id="joyBase" aria-label="Джойстик">
+  <div class="joy-knob" id="joyKnob"></div>
+ </div>
+ <div class="right-controls" id="rightControls">
+  <button class="touchbtn dash-btn" id="btnDash" aria-label="Рывок">⚡</button>
+  <button class="touchbtn jump-btn" id="btnJump" aria-label="Прыжок">⬆</button>
+ </div>
+</div>
 
-    let mode = 'menu', peer = null, conn = null, hostPeer = null;
-    let startedAt = 0, elapsed = 0, score = 0, keys = {}, keys2 = {}, last = 0;
-    let player2 = null, connections = [], twoPlayerMode = false;
-    let player = { x: 140, y: 0, vx: 0, vy: 0, w: 36, h: 42, ground: false, face: 1, color: '#ff5ca8', dashTimer: 0, dashCd: 0 };
-    let items = [], hazards = [], worldW = 2400, camera = 0, won = false;
-    const TOTAL_ROLLS = 8;
-    const groundY = () => Math.max(160, H * 0.78);
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script>
+(() => {
+'use strict';
 
-    function syncTouchVisibility() {
-      document.body.classList.toggle('menu-open', overlay.style.display !== 'none');
-      document.body.classList.toggle('touch-hud', mode === 'game' && isTouchDevice());
-    }
-    addEventListener('touchstart', () => { if (mode === 'game') document.body.classList.add('touch-hud'); }, { passive: true });
+const canvas=document.getElementById('game');
+const ctx=canvas.getContext('2d');
+const overlay=document.getElementById('overlay');
+const status=document.getElementById('status');
+const rotateScreen=document.getElementById('rotate');
+const isTouchDevice=()=>matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0;
 
-    function reset() {
-      score = 0;
-      elapsed = 0;
-      startedAt = performance.now();
-      won = false;
-      camera = 0;
-      const gy = groundY();
-      player = { x: 140, y: gy - 42, vx: 0, vy: 0, w: 36, h: 42, ground: true, face: 1, color: '#ff5ca8', dashTimer: 0, dashCd: 0 };
-      player2 = { x: 92, y: gy - 42, vx: 0, vy: 0, w: 36, h: 42, ground: true, face: 1, color: '#72f1c5', dashTimer: 0, dashCd: 0 };
-      keys2 = {};
-      items = [];
-      hazards = [];
+let W=innerWidth,H=innerHeight,dpr=1;
+function resize(){
+ W=innerWidth; H=innerHeight;
+ dpr=Math.min(devicePixelRatio||1,3);
+ canvas.width=Math.max(1,Math.floor(W*dpr));
+ canvas.height=Math.max(1,Math.floor(H*dpr));
+ ctx.setTransform(dpr,0,0,dpr,0,0);
+}
+addEventListener('resize',resize);
+resize();
 
-      // 8 рулонов на доступной высоте над землёй в пределах мира [260 .. worldW - 260]
-      const offsets = [-34, -56, -42, -64, -36, -58, -44, -38];
-      for (let i = 0; i < TOTAL_ROLLS; i++) {
-        items.push({
-          x: 280 + i * 245,
-          offsetY: offsets[i % offsets.length],
-          got: false,
-          phase: i * 0.85
-        });
-      }
-      for (let i = 0; i < 11; i++) {
-        hazards.push({ x: 220 + i * 195, w: 36, h: 25, phase: i * 1.7 });
-      }
-      document.getElementById('score').textContent = '🧻 0 / ' + TOTAL_ROLLS;
-    }
+let mode='menu',peer=null,conn=null,hostPeer=null;
+let score=0,elapsed=0,keys={},keys2={},last=0;
+let player2=null,connections=[],twoPlayerMode=false;
+let items=[],hazards=[],worldW=2400,camera=0,won=false;
+let pausedForRotation=false;
+const TOTAL_ROLLS=8;
+const groundY=()=>Math.max(150,H*.76);
 
-    function startGame(two) {
-      twoPlayerMode = !!two;
-      mode = 'game';
-      document.body.classList.remove('controller-active');
-      overlay.style.display = 'none';
-      document.getElementById('hud').style.display = 'flex';
-      syncTouchVisibility();
-      reset();
-    }
-    function say(s) { status.textContent = s; }
+let player={
+ x:140,y:0,vx:0,vy:0,w:36,h:42,ground:false,
+ face:1,color:'#ff5ca8',dashTimer:0,dashCd:0,prevX:140,prevY:0
+};
 
-    document.getElementById('start').onclick = () => startGame(false);
-    document.getElementById('host').onclick = () => {
-      if (!window.Peer) { say('Нет соединения с сервисом контроллеров. Можно играть одной.'); return; }
-      if (peer) peer.destroy();
-      connections = [];
-      peer = new Peer();
-      peer.on('open', id => {
-        hostPeer = id;
-        document.getElementById('joinPanel').style.display = 'block';
-        document.getElementById('room').textContent = id;
-        const url = location.href.split('?')[0] + '?join=1&room=' + encodeURIComponent(id);
-        const qr = document.getElementById('qr');
-        qr.src = 'https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=' + encodeURIComponent(url);
-        qr.style.display = 'block';
-        say('Телевизор готов. Отсканируй QR на телефонах.');
-      });
-      peer.on('connection', c => {
-        const slot = connections.length + 1;
-        if (slot > 2) { c.close(); return; }
-        connections.push(c);
-        c.on('open', () => {
-          c.send({ type: 'slot', slot });
-          say('Подключено телефонов: ' + connections.length + '. Нажми «НАЧАТЬ ИГРУ».');
-          const startBtn = document.getElementById('start');
-          startBtn.textContent = 'НАЧАТЬ ИГРУ';
-          startBtn.onclick = () => startGame(true);
-        });
-        c.on('data', d => {
-          if (d && d.type === 'input') {
-            if (slot === 1) keys = d.keys || {};
-            else keys2 = d.keys || {};
-          }
-        });
-      });
-      peer.on('error', e => say('Связь не установлена: ' + e.type + '. Можно играть одной.'));
-    };
+function isPortrait(){
+ return isTouchDevice() && innerHeight>innerWidth;
+}
+function updateOrientation(){
+ const portrait=isPortrait();
+ rotateScreen.style.display=portrait?'flex':'none';
+ const wasPaused=pausedForRotation;
+ pausedForRotation=portrait;
+ if(portrait){
+  releaseAllControls();
+ }
+ if(wasPaused&&!portrait){
+  last=performance.now();
+ }
+ return !portrait;
+}
 
-    const params = new URLSearchParams(location.search);
-    if (params.has('join')) {
-      document.getElementById('phoneJoin').style.display = 'block';
-      const roomFromUrl = params.get('room');
-      if (roomFromUrl) document.getElementById('roomInput').value = roomFromUrl;
-    }
+function syncTouchVisibility(){
+ document.body.classList.toggle('menu-open',overlay.style.display!=='none');
+ document.body.classList.toggle('touch-hud',
+  (mode==='game'||mode==='controller')&&isTouchDevice());
+}
+addEventListener('resize',()=>{
+ resize();
+ updateOrientation();
+});
+addEventListener('orientationchange',()=>{
+ setTimeout(()=>{resize();updateOrientation();},150);
+});
+addEventListener('touchstart',()=>{
+ if(mode==='game'||mode==='controller')document.body.classList.add('touch-hud');
+},{passive:true});
 
-    document.getElementById('connect').onclick = () => {
-      const id = document.getElementById('roomInput').value.trim();
-      if (!id) return say('Введи код комнаты.');
-      if (peer) peer.destroy();
-      peer = new Peer();
-      peer.on('open', () => {
-        conn = peer.connect(id);
-        conn.on('open', () => {
-          say('Подключено! Телефон стал контроллером.');
-          document.getElementById('phoneJoin').style.display = 'none';
-          overlay.style.display = 'none';
-          mode = 'controller';
-          document.body.classList.add('controller-active');
-          syncTouchVisibility();
-          document.getElementById('hud').style.display = 'none';
-        });
-        conn.on('data', d => { if (d && d.type === 'slot') say('Ты игрок №' + d.slot + '. Используй джойстик и кнопки.'); });
-      });
-      peer.on('error', () => say('Не удалось подключиться. Проверь код и Wi-Fi.'));
-    };
+function say(s){status.textContent=s;}
 
-    function sendKeys() { if (conn && conn.open) conn.send({ type: 'input', keys: { ...keys } }); }
-    function setKeyState(k, v) { if (keys[k] !== v) { keys[k] = v; sendKeys(); } }
+function reset(){
+ score=0;elapsed=0;won=false;camera=0;
+ const gy=groundY();
+ player={
+  x:140,y:gy-42,vx:0,vy:0,w:36,h:42,ground:true,
+  face:1,color:'#ff5ca8',dashTimer:0,dashCd:0,prevX:140,prevY:gy-42
+ };
+ player2={
+  x:92,y:gy-42,vx:0,vy:0,w:36,h:42,ground:true,
+  face:1,color:'#72f1c5',dashTimer:0,dashCd:0,prevX:92,prevY:gy-42
+ };
+ keys2={};
+ items=[];
+ hazards=[];
 
-    // Левый джойстик (независимое касание)
-    const joyBase = document.getElementById('joyBase'), joyKnob = document.getElementById('joyKnob');
-    let joyPointer = null, joyCenter = { x: 0, y: 0 };
-    const joyMax = 38;
-    function resetJoy() {
-      joyPointer = null;
-      joyKnob.style.transform = 'translate(0px,0px)';
-      keys.left = false; keys.right = false; keys.jump = false;
-      sendKeys();
-    }
-    joyBase.addEventListener('pointerdown', e => {
-      e.preventDefault();
-      joyPointer = e.pointerId;
-      joyBase.setPointerCapture(joyPointer);
-      const r = joyBase.getBoundingClientRect();
-      joyCenter = { x: r.left + r.width / 2, y: r.top + r.height / 2 };
-    });
-    joyBase.addEventListener('pointermove', e => {
-      if (e.pointerId !== joyPointer) return;
-      const dx = e.clientX - joyCenter.x, dy = e.clientY - joyCenter.y;
-      const dist = Math.hypot(dx, dy) || 1;
-      const clamped = Math.min(dist, joyMax);
-      joyKnob.style.transform = `translate(${(dx / dist) * clamped}px,${(dy / dist) * clamped}px)`;
-      keys.left = dx < -14;
-      keys.right = dx > 14;
-      keys.jump = dy < -24;
-      sendKeys();
-    });
-    ['pointerup', 'pointercancel'].forEach(ev => joyBase.addEventListener(ev, e => { if (e.pointerId === joyPointer) resetJoy(); }));
+ // Рулоны находятся между пончиками, а не рядом с ними.
+ const itemPositions=[315,510,705,900,1095,1290,1485,1680];
+ itemPositions.forEach((x,i)=>{
+  items.push({x,offsetY:-25,got:false,phase:i*.85});
+ });
 
-    // Правый блок: мультитач + жест удержания прыжка с переводом пальца на рывок
-    const rightControls = document.getElementById('rightControls');
-    const btnJump = document.getElementById('btnJump');
-    const btnDash = document.getElementById('btnDash');
-    const activeRightPointers = new Map();
+ // Пончики стоят на земле. Между ними остаётся место для рулонов.
+ for(let i=0;i<11;i++){
+  hazards.push({x:220+i*195,w:48,h:36,phase:i*1.7});
+ }
+ document.getElementById('score').textContent='🧻 0 / '+TOTAL_ROLLS;
+ document.getElementById('time').textContent='⏱ 00:00';
+}
 
-    function hitRightButton(x, y) {
-      const jr = btnJump.getBoundingClientRect();
-      const dr = btnDash.getBoundingClientRect();
-      const pad = 10;
-      if (x >= jr.left - pad && x <= jr.right + pad && y >= jr.top - pad && y <= jr.bottom + pad) return 'jump';
-      if (x >= dr.left - pad && x <= dr.right + pad && y >= dr.top - pad && y <= dr.bottom + pad) return 'dash';
-      return null;
-    }
-    function syncRightButtons() {
-      let jumpHeld = false, dashHeld = false;
-      for (const action of activeRightPointers.values()) {
-        if (action === 'jump') jumpHeld = true;
-        if (action === 'dash') dashHeld = true;
-      }
-      btnJump.classList.toggle('active', jumpHeld);
-      btnDash.classList.toggle('active', dashHeld);
-      setKeyState('jump', jumpHeld);
-      setKeyState('dash', dashHeld);
-    }
-    rightControls.addEventListener('pointerdown', e => {
-      e.preventDefault();
-      rightControls.setPointerCapture(e.pointerId);
-      const action = hitRightButton(e.clientX, e.clientY);
-      if (action) {
-        activeRightPointers.set(e.pointerId, action);
-        syncRightButtons();
-      }
-    });
-    rightControls.addEventListener('pointermove', e => {
-      if (!activeRightPointers.has(e.pointerId)) return;
-      const action = hitRightButton(e.clientX, e.clientY);
-      if (action) {
-        activeRightPointers.set(e.pointerId, action);
-        syncRightButtons();
-      }
-    });
-    ['pointerup', 'pointercancel'].forEach(ev => rightControls.addEventListener(ev, e => {
-      if (activeRightPointers.delete(e.pointerId)) syncRightButtons();
-    }));
+function startGame(two){
+ twoPlayerMode=!!two;
+ mode='game';
+ document.body.classList.remove('controller-active');
+ overlay.style.display='none';
+ document.getElementById('hud').style.display='flex';
+ reset();
+ releaseAllControls();
+ syncTouchVisibility();
+ updateOrientation();
+}
 
-    addEventListener('keydown', e => {
-      const k = { ArrowLeft: 'left', ArrowRight: 'right', Space: 'jump', ShiftLeft: 'dash', ShiftRight: 'dash' }[e.code];
-      if (k) keys[k] = true;
-    });
-    addEventListener('keyup', e => {
-      const k = { ArrowLeft: 'left', ArrowRight: 'right', Space: 'jump', ShiftLeft: 'dash', ShiftRight: 'dash' }[e.code];
-      if (k) keys[k] = false;
-    });
+document.getElementById('start').onclick=()=>startGame(false);
 
-    function itemWorldY(it, gy) {
-      return gy + it.offsetY + Math.sin(elapsed * 3.4 + it.phase) * 5;
-    }
+document.getElementById('host').onclick=()=>{
+ if(!window.Peer){say('Нет соединения с сервисом контроллеров. Можно играть одной.');return;}
+ if(peer)peer.destroy();
+ connections=[];
+ peer=new Peer();
+ peer.on('open',id=>{
+  hostPeer=id;
+  document.getElementById('joinPanel').style.display='block';
+  document.getElementById('room').textContent=id;
+  const url=location.href.split('?')[0]+'?join=1&room='+encodeURIComponent(id);
+  const qr=document.getElementById('qr');
+  qr.src='https://api.qrserver.com/v1/create-qr-code/?size=180x180&data='+encodeURIComponent(url);
+  qr.style.display='block';
+  say('Комната готова. Отсканируй QR на телефоне.');
+ });
+ peer.on('connection',c=>{
+  const slot=connections.length+1;
+  if(slot>2){c.close();return;}
+  connections.push(c);
+  c.on('open',()=>{
+   c.send({type:'slot',slot});
+   say('Подключено телефонов: '+connections.length+'. Нажми «НАЧАТЬ ИГРУ».');
+   const startBtn=document.getElementById('start');
+   startBtn.textContent='НАЧАТЬ ИГРУ';
+   startBtn.onclick=()=>startGame(true);
+  });
+  c.on('data',d=>{
+   if(d&&d.type==='input'){
+    if(slot===1)keys=d.keys||{};
+    else keys2=d.keys||{};
+   }
+  });
+  c.on('close',()=>{
+   if(slot===1)keys={};else keys2={};
+  });
+ });
+ peer.on('error',e=>say('Связь не установлена: '+e.type+'. Можно играть одной.'));
+};
 
-    function drawGoldenRoll(x, y) {
-      ctx.save();
-      ctx.translate(x, y);
+const params=new URLSearchParams(location.search);
+if(params.has('join')){
+ document.getElementById('phoneJoin').style.display='block';
+ const roomFromUrl=params.get('room');
+ if(roomFromUrl)document.getElementById('roomInput').value=roomFromUrl;
+}
 
-      // Золотое свечение
-      const glow = ctx.createRadialGradient(0, 0, 4, 0, 0, 32);
-      glow.addColorStop(0, 'rgba(255, 224, 102, 0.72)');
-      glow.addColorStop(1, 'rgba(255, 209, 102, 0)');
-      ctx.fillStyle = glow;
-      ctx.beginPath();
-      ctx.arc(0, 0, 32, 0, Math.PI * 2);
-      ctx.fill();
+document.getElementById('connect').onclick=()=>{
+ const id=document.getElementById('roomInput').value.trim();
+ if(!id)return say('Введи код комнаты.');
+ if(peer)peer.destroy();
+ peer=new Peer();
+ peer.on('open',()=>{
+  conn=peer.connect(id);
+  conn.on('open',()=>{
+   say('Подключено! Телефон стал контроллером.');
+   document.getElementById('phoneJoin').style.display='none';
+   overlay.style.display='none';
+   mode='controller';
+   document.body.classList.add('controller-active');
+   syncTouchVisibility();
+   document.getElementById('hud').style.display='none';
+   updateOrientation();
+  });
+  conn.on('data',d=>{
+   if(d&&d.type==='slot')say('Ты игрок №'+d.slot+'. Используй джойстик и кнопки.');
+  });
+  conn.on('close',()=>say('Соединение с игрой потеряно.'));
+ });
+ peer.on('error',()=>say('Не удалось подключиться. Проверь код и Wi-Fi.'));
+};
 
-      // Свисающий листочек
-      ctx.fillStyle = '#fff5cf';
-      ctx.strokeStyle = '#c88a1e';
-      ctx.lineWidth = 1.6;
-      ctx.beginPath();
-      ctx.moveTo(6, 10);
-      ctx.quadraticCurveTo(22, 16, 18, 30);
-      ctx.lineTo(7, 27);
-      ctx.quadraticCurveTo(10, 18, 2, 12);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
+function sendKeys(){
+ if(conn&&conn.open)conn.send({type:'input',keys:{...keys}});
+}
+function setKeyState(k,v){
+ if(keys[k]!==v){keys[k]=v;sendKeys();}
+}
 
-      // Цилиндрический золотой рулон
-      const grad = ctx.createLinearGradient(-16, -15, 16, 15);
-      grad.addColorStop(0, '#ffe885');
-      grad.addColorStop(0.5, '#f4b41a');
-      grad.addColorStop(1, '#b8740c');
-      ctx.fillStyle = grad;
-      ctx.beginPath();
-      ctx.roundRect(-16, -14, 32, 28, 10);
-      ctx.fill();
-      ctx.strokeStyle = '#fff3b0';
-      ctx.lineWidth = 2;
-      ctx.stroke();
+// Управление джойстиком. Он не управляет прыжком.
+const joyBase=document.getElementById('joyBase');
+const joyKnob=document.getElementById('joyKnob');
+let joyPointer=null,joyCenter={x:0,y:0};
+const joyMax=38;
 
-      // Светлая бумажная сердцевина и отверстие
-      ctx.fillStyle = '#fffaf0';
-      ctx.beginPath();
-      ctx.ellipse(9, 0, 8, 12, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = '#4e3510';
-      ctx.beginPath();
-      ctx.ellipse(9, 0, 3.2, 5, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
-    }
+function resetJoy(){
+ joyPointer=null;
+ joyKnob.style.transform='translate(0px,0px)';
+ keys.left=false;
+ keys.right=false;
+ sendKeys();
+}
+joyBase.addEventListener('pointerdown',e=>{
+ e.preventDefault();
+ joyPointer=e.pointerId;
+ joyBase.setPointerCapture(joyPointer);
+ const r=joyBase.getBoundingClientRect();
+ joyCenter={x:r.left+r.width/2,y:r.top+r.height/2};
+});
+joyBase.addEventListener('pointermove',e=>{
+ if(e.pointerId!==joyPointer)return;
+ const dx=e.clientX-joyCenter.x,dy=e.clientY-joyCenter.y;
+ const dist=Math.hypot(dx,dy)||1;
+ const clamped=Math.min(dist,joyMax);
+ joyKnob.style.transform=`translate(${dx/dist*clamped}px,${dy/dist*clamped}px)`;
+ keys.left=dx<-14;
+ keys.right=dx>14;
+ sendKeys();
+});
+['pointerup','pointercancel','lostpointercapture'].forEach(ev=>{
+ joyBase.addEventListener(ev,e=>{
+  if(e.pointerId===joyPointer)resetJoy();
+ });
+});
 
-    function drawExitDoor(gx, gy) {
-      const w = 52, h = 76;
-      const x = Math.min(gx, W - w - 18);
-      const y = gy - h;
-      ctx.save();
-      ctx.fillStyle = '#00000044';
-      ctx.beginPath();
-      ctx.ellipse(x + w / 2, gy + 2, 32, 6, 0, 0, Math.PI * 2);
-      ctx.fill();
+// Правая панель: независимый мультитач и перетаскивание между кнопками.
+const rightControls=document.getElementById('rightControls');
+const btnJump=document.getElementById('btnJump');
+const btnDash=document.getElementById('btnDash');
+const activeRightPointers=new Map();
 
-      ctx.fillStyle = '#ffd166';
-      ctx.strokeStyle = '#fff6c4';
-      ctx.lineWidth = 2.5;
-      ctx.beginPath();
-      ctx.roundRect(x, y, w, h, [10, 10, 0, 0]);
-      ctx.fill();
-      ctx.stroke();
+function hitRightButton(x,y){
+ const jr=btnJump.getBoundingClientRect();
+ const dr=btnDash.getBoundingClientRect();
+ const pad=10;
+ if(x>=jr.left-pad&&x<=jr.right+pad&&y>=jr.top-pad&&y<=jr.bottom+pad)return 'jump';
+ if(x>=dr.left-pad&&x<=dr.right+pad&&y>=dr.top-pad&&y<=dr.bottom+pad)return 'dash';
+ return null;
+}
+function syncRightButtons(){
+ let jumpHeld=false,dashHeld=false;
+ for(const action of activeRightPointers.values()){
+  if(action==='jump')jumpHeld=true;
+  if(action==='dash')dashHeld=true;
+ }
+ btnJump.classList.toggle('active',jumpHeld);
+ btnDash.classList.toggle('active',dashHeld);
+ setKeyState('jump',jumpHeld);
+ setKeyState('dash',dashHeld);
+}
+rightControls.addEventListener('pointerdown',e=>{
+ e.preventDefault();
+ rightControls.setPointerCapture(e.pointerId);
+ const action=hitRightButton(e.clientX,e.clientY);
+ if(action){activeRightPointers.set(e.pointerId,action);syncRightButtons();}
+});
+rightControls.addEventListener('pointermove',e=>{
+ if(!activeRightPointers.has(e.pointerId))return;
+ const action=hitRightButton(e.clientX,e.clientY);
+ if(action)activeRightPointers.set(e.pointerId,action);
+ else activeRightPointers.delete(e.pointerId);
+ syncRightButtons();
+});
+['pointerup','pointercancel','lostpointercapture'].forEach(ev=>{
+ rightControls.addEventListener(ev,e=>{
+  if(activeRightPointers.delete(e.pointerId))syncRightButtons();
+ });
+});
 
-      ctx.fillStyle = '#3b2d63';
-      ctx.fillRect(x + 8, y + 10, w - 16, h - 14);
-      ctx.fillStyle = '#ffd166';
-      ctx.beginPath();
-      ctx.arc(x + w - 14, y + h / 2, 4, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
-    }
+function releaseAllControls(){
+ activeRightPointers.clear();
+ btnJump.classList.remove('active');
+ btnDash.classList.remove('active');
+ if(joyPointer!==null)resetJoy();
+ keys.left=false;keys.right=false;keys.jump=false;keys.dash=false;
+ keys2={};
+ sendKeys();
+}
 
-    function drawDuck(p, cam, gy) {
-      const x = p.x - cam;
-      ctx.save();
-      ctx.fillStyle = '#00000044';
-      ctx.beginPath();
-      ctx.ellipse(x + p.w / 2, gy + 2, 20, 5, 0, 0, Math.PI * 2);
-      ctx.fill();
+// Клавиатура для компьютера.
+addEventListener('keydown',e=>{
+ const k={ArrowLeft:'left',ArrowRight:'right',Space:'jump',ShiftLeft:'dash',ShiftRight:'dash'}[e.code];
+ if(k){e.preventDefault();keys[k]=true;sendKeys();}
+});
+addEventListener('keyup',e=>{
+ const k={ArrowLeft:'left',ArrowRight:'right',Space:'jump',ShiftLeft:'dash',ShiftRight:'dash'}[e.code];
+ if(k){keys[k]=false;sendKeys();}
+});
+addEventListener('blur',releaseAllControls);
 
-      ctx.translate(x + p.w / 2, p.y + p.h / 2);
-      ctx.scale(p.face >= 0 ? 1 : -1, 1);
+function itemWorldY(it,gy){
+ return gy+it.offsetY+Math.sin(elapsed*3.4+it.phase)*4;
+}
 
-      // Тело утки
-      ctx.fillStyle = p.color;
-      ctx.strokeStyle = '#ffffffcc';
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.ellipse(-2, 4, 17, 13, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
+// Золотой рулон — увеличен для лучшей видимости.
+function drawGoldenRoll(x,y){
+ ctx.save();
+ ctx.translate(x,y);
+ const glow=ctx.createRadialGradient(0,0,4,0,0,38);
+ glow.addColorStop(0,'rgba(255,224,102,.8)');
+ glow.addColorStop(1,'rgba(255,209,102,0)');
+ ctx.fillStyle=glow;
+ ctx.beginPath();ctx.arc(0,0,38,0,Math.PI*2);ctx.fill();
 
-      // Голова
-      ctx.beginPath();
-      ctx.arc(9, -10, 10, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
+ ctx.fillStyle='#fff5cf';
+ ctx.strokeStyle='#c88a1e';
+ ctx.lineWidth=1.8;
+ ctx.beginPath();
+ ctx.moveTo(7,11);ctx.quadraticCurveTo(25,17,20,33);
+ ctx.lineTo(8,29);ctx.quadraticCurveTo(11,19,2,13);
+ ctx.closePath();ctx.fill();ctx.stroke();
 
-      // Клюв (смотрит в сторону face)
-      ctx.fillStyle = '#ffae2b';
-      ctx.beginPath();
-      ctx.moveTo(17, -12);
-      ctx.lineTo(28, -9);
-      ctx.lineTo(17, -5);
-      ctx.closePath();
-      ctx.fill();
+ const grad=ctx.createLinearGradient(-18,-16,18,16);
+ grad.addColorStop(0,'#ffe885');
+ grad.addColorStop(.5,'#f4b41a');
+ grad.addColorStop(1,'#b8740c');
+ ctx.fillStyle=grad;
+ ctx.beginPath();ctx.roundRect(-18,-16,36,32,11);ctx.fill();
+ ctx.strokeStyle='#fff3b0';ctx.lineWidth=2;ctx.stroke();
 
-      // Глаз
-      ctx.fillStyle = '#18142b';
-      ctx.beginPath();
-      ctx.arc(12, -13, 2.4, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
-    }
+ ctx.fillStyle='#fffaf0';
+ ctx.beginPath();ctx.ellipse(10,0,9,13,0,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle='#4e3510';
+ ctx.beginPath();ctx.ellipse(10,0,3.5,5.5,0,0,Math.PI*2);ctx.fill();
+ ctx.restore();
+}
 
-    function draw() {
-      const gy = groundY();
-      ctx.clearRect(0, 0, W, H);
-      const sky = ctx.createLinearGradient(0, 0, 0, H);
-      sky.addColorStop(0, '#2b2459');
-      sky.addColorStop(0.55, '#7f4f8f');
-      sky.addColorStop(1, '#f28db3');
-      ctx.fillStyle = sky;
-      ctx.fillRect(0, 0, W, H);
+function drawExitDoor(gx,gy){
+ const w=52,h=68;
+ const x=gx,y=gy-h;
+ ctx.save();
+ ctx.fillStyle='#00000044';
+ ctx.beginPath();ctx.ellipse(x+w/2,gy+2,32,6,0,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle='#ffd166';ctx.strokeStyle='#fff6c4';ctx.lineWidth=2.5;
+ ctx.beginPath();ctx.roundRect(x,y,w,h,[10,10,0,0]);ctx.fill();ctx.stroke();
+ ctx.fillStyle='#3b2d63';ctx.fillRect(x+8,y+10,w-16,h-14);
+ ctx.fillStyle='#ffd166';
+ ctx.beginPath();ctx.arc(x+w-14,y+h/2,4,0,Math.PI*2);ctx.fill();
+ ctx.restore();
+}
 
-      for (let i = 0; i < 9; i++) {
-        const x = ((i * 197 - camera * 0.18) % (W + 180) + (W + 180)) % (W + 180) - 70;
-        const y = 70 + (i % 4) * 48;
-        ctx.fillStyle = '#fff4dc88';
-        ctx.beginPath();
-        ctx.ellipse(x, y, 48, 18, 0, 0, Math.PI * 2);
-        ctx.fill();
-      }
-      ctx.fillStyle = '#4fb89b';
-      ctx.beginPath();
-      ctx.ellipse(W * 0.55, H * 0.69, W * 0.85, 82, 0, 0, Math.PI * 2);
-      ctx.fill();
+// Сохраняем прежний простой мультяшный образ утки.
+function drawDuck(p,cam,gy){
+ const x=p.x-cam;
+ ctx.save();
+ ctx.fillStyle='#00000044';
+ ctx.beginPath();ctx.ellipse(x+p.w/2,gy+2,20,5,0,0,Math.PI*2);ctx.fill();
+ ctx.translate(x+p.w/2,p.y+p.h/2);
+ ctx.scale(p.face>=0?1:-1,1);
 
-      const earth = ctx.createLinearGradient(0, gy, 0, H);
-      earth.addColorStop(0, '#3b3469');
-      earth.addColorStop(1, '#18152d');
-      ctx.fillStyle = earth;
-      ctx.fillRect(0, gy, W, H - gy);
-      ctx.fillStyle = '#72f1c5';
-      ctx.fillRect(0, gy, W, 10);
+ ctx.fillStyle=p.color;
+ ctx.strokeStyle='#ffffffcc';ctx.lineWidth=2;
+ ctx.beginPath();ctx.ellipse(-2,4,17,13,0,0,Math.PI*2);ctx.fill();ctx.stroke();
 
-      if (mode === 'game') {
-        const gx = worldW - 88 - camera;
-        if (gx > -100 && gx < W + 120) drawExitDoor(gx, gy);
+ ctx.beginPath();ctx.arc(9,-10,10,0,Math.PI*2);ctx.fill();ctx.stroke();
 
-        for (const it of items) {
-          if (it.got) continue;
-          const sx = it.x - camera;
-          if (sx > -60 && sx < W + 60) drawGoldenRoll(sx, itemWorldY(it, gy));
-        }
+ ctx.fillStyle='#ffae2b';
+ ctx.beginPath();ctx.moveTo(17,-12);ctx.lineTo(28,-9);ctx.lineTo(17,-5);ctx.closePath();ctx.fill();
 
-        for (const h of hazards) {
-          const sx = h.x - camera;
-          if (sx > -60 && sx < W + 60) {
-            ctx.font = '32px serif';
-            ctx.fillText('🍩', sx - 16, gy - 6 + Math.sin(elapsed * 3 + h.phase) * 8);
-          }
-        }
+ ctx.fillStyle='#18142b';
+ ctx.beginPath();ctx.arc(12,-13,2.4,0,Math.PI*2);ctx.fill();
+ ctx.restore();
+}
 
-        drawDuck(player, camera, gy);
-        if (twoPlayerMode && player2) drawDuck(player2, camera, gy);
-      }
-    }
+function draw(){
+ const gy=groundY();
+ ctx.clearRect(0,0,W,H);
+ const sky=ctx.createLinearGradient(0,0,0,H);
+ sky.addColorStop(0,'#2b2459');
+ sky.addColorStop(.55,'#7f4f8f');
+ sky.addColorStop(1,'#f28db3');
+ ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
 
-    function stepEntity(p, k, dt, gy) {
-      const accel = 0.55, speed = 5.2;
-      if (p.dashCd > 0) p.dashCd = Math.max(0, p.dashCd - dt);
-      if (k.dash && p.dashCd <= 0 && p.dashTimer <= 0) {
-        p.dashTimer = 0.16;
-        p.dashCd = 0.65;
-        p.vx = p.face * 12.5;
-      }
-      if (p.dashTimer > 0) {
-        p.dashTimer = Math.max(0, p.dashTimer - dt);
-        p.vy = 0;
-      } else {
-        if (k.left) { p.vx -= accel; p.face = -1; }
-        if (k.right) { p.vx += accel; p.face = 1; }
-        p.vx *= 0.86;
-        p.vx = Math.max(-speed, Math.min(speed, p.vx));
-        if (k.jump && p.ground) { p.vy = -12; p.ground = false; }
-        p.vy += 0.55;
-      }
-      p.x += p.vx;
-      p.y += p.vy;
-      if (p.y + p.h >= gy) { p.y = gy - p.h; p.vy = 0; p.ground = true; }
-      p.x = Math.max(0, Math.min(worldW - 60, p.x));
-    }
+ for(let i=0;i<9;i++){
+  const x=((i*197-camera*.18)%(W+180)+(W+180))%(W+180)-70;
+  const y=70+(i%4)*48;
+  ctx.fillStyle='#fff4dc88';
+  ctx.beginPath();ctx.ellipse(x,y,48,18,0,0,Math.PI*2);ctx.fill();
+ }
+ ctx.fillStyle='#4fb89b';
+ ctx.beginPath();ctx.ellipse(W*.55,H*.69,W*.85,82,0,0,Math.PI*2);ctx.fill();
 
-    function checkHazards(p, gy) {
-      for (const h of hazards) {
-        if (Math.abs((p.x + p.w / 2) - h.x) < 32 && p.y + p.h > gy - 50) {
-          p.x = Math.max(0, p.x - 4);
-          p.vx = -p.vx * 0.6;
-        }
-      }
-    }
+ const earth=ctx.createLinearGradient(0,gy,0,H);
+ earth.addColorStop(0,'#3b3469');earth.addColorStop(1,'#18152d');
+ ctx.fillStyle=earth;ctx.fillRect(0,gy,W,H-gy);
+ ctx.fillStyle='#72f1c5';ctx.fillRect(0,gy,W,10);
 
-    function checkItems(p, gy) {
-      for (const it of items) {
-        if (it.got) continue;
-        const iy = itemWorldY(it, gy);
-        const dx = (p.x + p.w / 2) - it.x;
-        const dy = (p.y + p.h / 2) - iy;
-        if (Math.hypot(dx, dy) < 42) {
-          it.got = true;
-          score = Math.min(TOTAL_ROLLS, score + 1);
-        }
-      }
-    }
+ if(mode==='game'){
+  const doorX=worldW-88-camera;
+  if(doorX>-100&&doorX<W+100)drawExitDoor(doorX,gy);
 
-    function update(dt) {
-      if (mode !== 'game') return;
-      const gy = groundY();
-      elapsed = (performance.now() - startedAt) / 1000;
+  for(const it of items){
+   if(it.got)continue;
+   const sx=it.x-camera;
+   if(sx>-60&&sx<W+60)drawGoldenRoll(sx,itemWorldY(it,gy));
+  }
 
-      stepEntity(player, keys, dt, gy);
-      checkHazards(player, gy);
-      checkItems(player, gy);
+  for(const h of hazards){
+   const sx=h.x-camera;
+   if(sx>-60&&sx<W+60){
+    const hy=gy-5+Math.sin(elapsed*3+h.phase)*3;
+    ctx.font='38px serif';
+    ctx.textAlign='center';
+    ctx.textBaseline='bottom';
+    ctx.fillText('🍩',sx,hy);
+   }
+  }
+  drawDuck(player,camera,gy);
+  if(twoPlayerMode&&player2)drawDuck(player2,camera,gy);
+ }
+}
 
-      let leadX = player.x;
-      if (twoPlayerMode && player2) {
-        stepEntity(player2, keys2, dt, gy);
-        checkHazards(player2, gy);
-        checkItems(player2, gy);
-        leadX = Math.max(player.x, player2.x);
-      }
+// Физика: прыжок и рывок могут работать вместе.
+// Рывок не отключает вертикальную скорость и гравитацию.
+function stepEntity(p,k,dt,gy){
+ const accel=.55,speed=5.2;
+ p.prevX=p.x;p.prevY=p.y;
 
-      camera = Math.max(0, Math.min(Math.max(0, worldW - W), leadX - W * 0.32));
-      document.getElementById('score').textContent = '🧻 ' + score + ' / ' + TOTAL_ROLLS;
-      const sec = Math.floor(elapsed);
-      document.getElementById('time').textContent = '⏱ ' + String(Math.floor(sec / 60)).padStart(2, '0') + ':' + String(sec % 60).padStart(2, '0');
+ if(p.dashCd>0)p.dashCd=Math.max(0,p.dashCd-dt);
+ if(p.dashTimer>0)p.dashTimer=Math.max(0,p.dashTimer-dt);
 
-      if (score >= TOTAL_ROLLS && leadX >= worldW - 155 && !won) {
-        won = true;
-        mode = 'won';
-        overlay.style.display = 'grid';
-        syncTouchVisibility();
-        overlay.querySelector('h1').textContent = 'ТЫ СПАСЛА ОСТРОВ!';
-        overlay.querySelector('p').textContent = 'Все 8 золотых рулонов собраны, а дверь открыта. 🏆';
-        const startBtn = document.getElementById('start');
-        startBtn.textContent = 'ИГРАТЬ ЕЩЁ';
-        startBtn.style.display = 'inline-block';
-        startBtn.onclick = () => {
-          overlay.querySelector('h1').textContent = 'ОСТРОВ НЕЛЕПОСТЕЙ';
-          overlay.querySelector('p').textContent = 'Собери 8 золотых рулонов туалетной бумаги, уворачивайся от злых пончиков и доберись до двери выхода.';
-          startGame(twoPlayerMode);
-        };
-      }
-    }
+ if(k.left)p.face=-1;
+ if(k.right)p.face=1;
 
-    function loop(t) {
-      const dt = Math.min(0.033, (t - last) / 1000 || 0.016);
-      last = t;
-      update(dt);
-      draw();
-      requestAnimationFrame(loop);
-    }
+ if(k.jump&&p.ground){
+  p.vy=-12;
+  p.ground=false;
+ }
 
-    reset();
-    syncTouchVisibility();
-    requestAnimationFrame(loop);
-  })();
-  </script>
+ if(k.dash&&p.dashCd<=0&&p.dashTimer<=0){
+  p.dashTimer=.16;
+  p.dashCd=.65;
+  p.vx=p.face*12.5;
+ }
+
+ if(p.dashTimer>0){
+  p.vx=p.face*12.5;
+ }else{
+  if(k.left)p.vx-=accel;
+  if(k.right)p.vx+=accel;
+  p.vx*=.86;
+  p.vx=Math.max(-speed,Math.min(speed,p.vx));
+ }
+
+ p.vy+=.55;
+ p.x+=p.vx;
+ p.y+=p.vy;
+
+ if(p.y+p.h>=gy){
+  p.y=gy-p.h;p.vy=0;p.ground=true;
+ }else{
+  p.ground=false;
+ }
+ p.x=Math.max(0,Math.min(worldW-p.w,p.x));
+}
+
+// Настоящая проверка пересечения прямоугольников.
+// Не даёт пройти через пончик ни слева, ни справа.
+function checkHazards(p,gy){
+ for(const h of hazards){
+  const hazardW=44;
+  const hazardH=34;
+  const hx=h.x-hazardW/2;
+  const hy=gy-hazardH;
+
+  const overlapX=p.x<hx+hazardW&&p.x+p.w>hx;
+  const overlapY=p.y<hy+hazardH&&p.y+p.h>hy;
+  if(!overlapX||!overlapY)continue;
+
+  // Если утка прыгнула выше пончика, столкновения нет.
+  const previousBottom=p.prevY+p.h;
+  if(previousBottom<=hy+5&&p.vy>=0){
+   p.y=hy-p.h;
+   p.vy=0;
+   p.ground=true;
+   continue;
+  }
+
+  // Определяем сторону столкновения по предыдущей позиции.
+  const previousCenter=p.prevX+p.w/2;
+  if(previousCenter<=h.x){
+   p.x=hx-p.w;
+  }else{
+   p.x=hx+hazardW;
+  }
+  p.vx=0;
+ }
+}
+
+function checkItems(p,gy){
+ for(const it of items){
+  if(it.got)continue;
+  const iy=itemWorldY(it,gy);
+  const dx=p.x+p.w/2-it.x;
+  const dy=p.y+p.h/2-iy;
+  if(Math.hypot(dx,dy)<54){
+   it.got=true;
+   score=Math.min(TOTAL_ROLLS,score+1);
+  }
+ }
+}
+
+function update(dt){
+ if(mode!=='game'||pausedForRotation)return;
+ const gy=groundY();
+ elapsed+=dt;
+
+ stepEntity(player,keys,dt,gy);
+ checkHazards(player,gy);
+ checkItems(player,gy);
+
+ let leadX=player.x;
+ if(twoPlayerMode&&player2){
+  stepEntity(player2,keys2,dt,gy);
+  checkHazards(player2,gy);
+  checkItems(player2,gy);
+  leadX=Math.max(player.x,player2.x);
+ }
+
+ camera=Math.max(0,Math.min(Math.max(0,worldW-W),leadX-W*.32));
+ document.getElementById('score').textContent='🧻 '+score+' / '+TOTAL_ROLLS;
+ const sec=Math.floor(elapsed);
+ document.getElementById('time').textContent='⏱ '+String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0');
+
+ if(score>=TOTAL_ROLLS&&leadX>=worldW-110&&!won){
+  won=true;mode='won';
+  overlay.style.display='grid';
+  syncTouchVisibility();
+  overlay.querySelector('h1').textContent='ТЫ СПАСЛА ОСТРОВ!';
+  overlay.querySelector('p').textContent='Все 8 золотых рулонов собраны, а дверь открыта. 🏆';
+  const startBtn=document.getElementById('start');
+  startBtn.textContent='ИГРАТЬ ЕЩЁ';
+  startBtn.style.display='inline-block';
+  startBtn.onclick=()=>{
+   overlay.querySelector('h1').textContent='ОСТРОВ НЕЛЕПОСТЕЙ';
+   overlay.querySelector('p').textContent='Собери 8 золотых рулонов туалетной бумаги, уворачивайся от злых пончиков и доберись до двери выхода.';
+   startBtn.onclick=()=>startGame(false);
+   startGame(twoPlayerMode);
+  };
+ }
+}
+
+function loop(t){
+ const dt=Math.min(.033,(t-last)/1000||.016);
+ last=t;
+ updateOrientation();
+ if(!pausedForRotation)update(dt);
+ draw();
+ requestAnimationFrame(loop);
+}
+
+reset();
+syncTouchVisibility();
+updateOrientation();
+last=performance.now();
+requestAnimationFrame(loop);
+
+})();
+</script>
 </body>
 </html>
