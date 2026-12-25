@@ -1,3 +1,4 @@
+
 <!doctype html>
 <html lang="ru">
 <head>
@@ -102,6 +103,7 @@ let last=0;
 let paused=false;
 let portrait=false;
 let keys={left:false,right:false,jump:false};
+let moveAxis=0;
 let jumpWasDown=false;
 let coins=[];
 let donuts=[];
@@ -112,7 +114,12 @@ let doorUnlocked=false;
 const ground=()=>H*.77;
 
 function makePlayer(){
- return {x:90,y:ground()-58,w:48,h:58,vx:0,vy:0,face:1,onGround:true,blink:0,hitFlash:0};
+ return {
+  x:90,y:ground()-58,w:48,h:58,
+  vx:0,vy:0,face:1,
+  onGround:true,blink:0,hitFlash:0,
+  lastBouncedDonut:null
+ };
 }
 
 function resetGame(){
@@ -174,11 +181,13 @@ startBtn.addEventListener('click',()=>{
 document.getElementById('pause').addEventListener('click',()=>{
  if(state!=='game')return;
  paused=true;state='paused';
+ releaseControls();
  showOverlay('ПЕРЕРЫВ 🐔','Курица немного отдышится. Готова продолжить?','ПРОДОЛЖИТЬ','');
 });
 
 function releaseControls(){
  keys={left:false,right:false,jump:false};
+ moveAxis=0;
  jumpWasDown=false;
  jumpPointers.clear();
  document.getElementById('jump').classList.remove('active');
@@ -193,7 +202,6 @@ function drawBackground(){
  sky.addColorStop(1,'#ffcb8c');
  ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
 
- // Далёкие острова
  for(let i=0;i<7;i++){
   const x=((i*390-camera*.18)%(W+450)+(W+450))%(W+450)-160;
   const y=H*.57+(i%3)*22;
@@ -203,11 +211,9 @@ function drawBackground(){
   ctx.beginPath();ctx.ellipse(x,y-22,100,35,0,0,Math.PI*2);ctx.fill();
  }
 
- // Солнце
  ctx.fillStyle='#ffe9a1';
  ctx.beginPath();ctx.arc(W*.78,H*.19,42,0,Math.PI*2);ctx.fill();
 
- // Облака
  for(let i=0;i<6;i++){
   const x=((i*260-camera*.1)%(W+300)+(W+300))%(W+300)-100;
   const y=65+(i%3)*55;
@@ -232,21 +238,17 @@ function drawPalm(x,y,s=1){
 
 function drawWorld(){
  const gy=ground();
- // Океан
  ctx.fillStyle='#338e9c';
  ctx.fillRect(0,gy+10,W,H-gy);
- // Земля
  const earth=ctx.createLinearGradient(0,gy,0,H);
  earth.addColorStop(0,'#63c47a');earth.addColorStop(.12,'#80533f');earth.addColorStop(1,'#44305b');
  ctx.fillStyle=earth;ctx.fillRect(0,gy,W,H-gy);
  ctx.fillStyle='#9be77c';ctx.fillRect(0,gy,W,12);
- // Камешки
  for(let i=0;i<38;i++){
   const x=((i*97-camera*.9)%(W+100)+(W+100))%(W+100)-30;
   ctx.fillStyle=i%2?'#b47b65':'#684c65';
   ctx.beginPath();ctx.ellipse(x,gy+38+(i%4)*27,8+(i%4)*2,5,0,0,Math.PI*2);ctx.fill();
  }
- // Пальмы
  for(let i=0;i<7;i++){
   const wx=120+i*390;
   const sx=wx-camera;
@@ -273,22 +275,16 @@ function drawDonut(d){
  const x=d.x-camera;
  const y=ground()-d.h/2+Math.sin(elapsed*3+d.phase)*2;
  ctx.save();ctx.translate(x,y);
- // Тень
  ctx.fillStyle='#0004';ctx.beginPath();ctx.ellipse(0,25,30,7,0,0,Math.PI*2);ctx.fill();
- // Пончик
  ctx.fillStyle='#b66a31';ctx.beginPath();ctx.ellipse(0,0,30,24,0,0,Math.PI*2);ctx.fill();
  ctx.fillStyle='#ff64b0';ctx.beginPath();ctx.ellipse(0,-5,30,20,0,0,Math.PI*2);ctx.fill();
  ctx.fillStyle='#f7d5a5';ctx.beginPath();ctx.ellipse(0,-3,10,8,0,0,Math.PI*2);ctx.fill();
- // Глазки
  ctx.fillStyle='#21152b';
  ctx.beginPath();ctx.ellipse(-10,-8,5,7,-.2,0,Math.PI*2);ctx.ellipse(10,-8,5,7,.2,0,Math.PI*2);ctx.fill();
- // Злые брови
  ctx.strokeStyle='#21152b';ctx.lineWidth=4;
  ctx.beginPath();ctx.moveTo(-17,-18);ctx.lineTo(-5,-14);ctx.moveTo(17,-18);ctx.lineTo(5,-14);ctx.stroke();
- // Рот
  ctx.fillStyle='#521b32';ctx.beginPath();ctx.ellipse(0,8,9,6,0,0,Math.PI*2);ctx.fill();
  ctx.fillStyle='white';ctx.fillRect(-5,5,4,4);ctx.fillRect(2,5,4,4);
- // Посыпка
  for(let i=0;i<7;i++){
   ctx.save();ctx.rotate(i*1.1);
   ctx.fillStyle=['#fff06a','#76f1d0','#fff'][i%3];
@@ -304,44 +300,32 @@ function drawChicken(p){
  ctx.save();ctx.translate(x+p.w/2,y+p.h/2);
  ctx.scale(p.face,1);
 
- // Тень
  ctx.fillStyle='#0004';ctx.beginPath();ctx.ellipse(0,31,24,6,0,0,Math.PI*2);ctx.fill();
- // Ножки
  ctx.strokeStyle='#e98727';ctx.lineWidth=4;ctx.lineCap='round';
  ctx.beginPath();ctx.moveTo(-8,19);ctx.lineTo(-10+run,28);ctx.moveTo(9,19);ctx.lineTo(10-run,28);ctx.stroke();
- // Красные кроссовки
  ctx.fillStyle='#e63e4d';ctx.strokeStyle='#fff0dc';ctx.lineWidth=2;
  ctx.beginPath();ctx.roundRect(-22+run,25,19,10,5);ctx.fill();ctx.stroke();
  ctx.beginPath();ctx.roundRect(4-run,25,19,10,5);ctx.fill();ctx.stroke();
  ctx.strokeStyle='white';ctx.lineWidth=1.5;
  ctx.beginPath();ctx.moveTo(-19+run,29);ctx.lineTo(-8+run,29);ctx.moveTo(7-run,29);ctx.lineTo(18-run,29);ctx.stroke();
-
- // Крылышко
  ctx.fillStyle='#fff0d3';ctx.strokeStyle='#cba982';ctx.lineWidth=2;
  ctx.beginPath();ctx.ellipse(-20,5+run,11,15,-.5,0,Math.PI*2);ctx.fill();ctx.stroke();
- // Тело
  ctx.fillStyle='#fff0d3';ctx.beginPath();ctx.ellipse(0,5,20,25,0,0,Math.PI*2);ctx.fill();ctx.stroke();
- // Голова
  ctx.beginPath();ctx.arc(4,-17,20,0,Math.PI*2);ctx.fill();ctx.stroke();
- // Гребешок
  ctx.fillStyle='#ed4055';
  ctx.beginPath();ctx.moveTo(-9,-32);ctx.quadraticCurveTo(-22,-50,-11,-49);
  ctx.quadraticCurveTo(-3,-53,1,-39);
  ctx.quadraticCurveTo(10,-52,15,-43);
  ctx.quadraticCurveTo(18,-36,10,-32);ctx.fill();ctx.stroke();
- // Глаза
  ctx.fillStyle='white';ctx.strokeStyle='#49304a';ctx.lineWidth=1.5;
  ctx.beginPath();ctx.ellipse(-3,-20,9,12,-.1,0,Math.PI*2);ctx.ellipse(13,-20,9,12,.1,0,Math.PI*2);ctx.fill();ctx.stroke();
  ctx.fillStyle='#21152b';
  ctx.beginPath();ctx.arc(-1,-18,4,0,Math.PI*2);ctx.arc(15,-18,4,0,Math.PI*2);ctx.fill();
  ctx.fillStyle='white';ctx.beginPath();ctx.arc(0,-20,1.5,0,Math.PI*2);ctx.arc(16,-20,1.5,0,Math.PI*2);ctx.fill();
- // Клюв
  ctx.fillStyle='#ffad35';ctx.strokeStyle='#b86b1c';ctx.lineWidth=1.5;
  ctx.beginPath();ctx.moveTo(20,-12);ctx.lineTo(35,-7);ctx.lineTo(20,-2);ctx.closePath();ctx.fill();ctx.stroke();
- // Красные щёки
  ctx.fillStyle='#ff8a9b';
  ctx.beginPath();ctx.arc(-12,-7,4,0,Math.PI*2);ctx.arc(14,-7,4,0,Math.PI*2);ctx.fill();
- // Открытый рот в панике
  ctx.fillStyle='#792c40';ctx.beginPath();ctx.ellipse(12,1,5,7,0,0,Math.PI*2);ctx.fill();
  ctx.restore();
 }
@@ -384,12 +368,13 @@ function update(dt){
  if(state!=='game'||paused||portrait)return;
  elapsed+=dt;
 
- const accel=1500;
- const maxSpeed=330;
- if(keys.left){player.vx-=accel*dt;player.face=-1}
- if(keys.right){player.vx+=accel*dt;player.face=1}
- if(!keys.left&&!keys.right)player.vx*=Math.pow(.001,dt);
- player.vx=Math.max(-maxSpeed,Math.min(maxSpeed,player.vx));
+ // Плавное управление вместо резкого разгона.
+ const maxSpeed=230;
+ const targetSpeed=moveAxis*maxSpeed;
+ const smooth=moveAxis===0?5:7;
+ player.vx+=(targetSpeed-player.vx)*Math.min(1,smooth*dt);
+ if(Math.abs(player.vx)<2&&moveAxis===0)player.vx=0;
+ if(moveAxis!==0)player.face=moveAxis>0?1:-1;
 
  if(keys.jump&&!jumpWasDown&&player.onGround){
   player.vy=-610;
@@ -421,22 +406,41 @@ function update(dt){
   }
  }
 
- // Пончики: столкновение отталкивает курицу назад.
- for(const d of donuts){
+ // Столкновения с пончиками.
+ for(let i=0;i<donuts.length;i++){
+  const d=donuts[i];
   const box={x:d.x-27,y:gy-44,w:54,h:44};
-  if(collide(player,box)){
-   const previousBottom=player.y+player.h-player.vy*dt;
-   if(previousBottom<=box.y+10&&player.vy>0){
-    player.y=box.y-player.h;
-    player.vy=-390;
-    player.onGround=false;
-   }else if(player.hitFlash<=0){
-    player.x=Math.max(0,player.x-player.face*65);
-    player.vx=-player.face*130;
-    player.hitFlash=.65;
-   }
+
+  // Разблокируем повторный прыжок, когда курица отошла от пончика.
+  if(player.lastBouncedDonut===i &&
+     (player.x+player.w<box.x-8 || player.x>box.x+box.w+8)){
+   player.lastBouncedDonut=null;
+  }
+
+  if(!collide(player,box))continue;
+
+  // Не даём снова подпрыгивать на том же пончике.
+  if(player.lastBouncedDonut===i)continue;
+
+  const previousBottom=player.y+player.h-player.vy*dt;
+  const currentBottom=player.y+player.h;
+
+  // Если курица падает сверху — один отскок.
+  if(previousBottom<=box.y+8 &&
+     currentBottom>=box.y &&
+     player.vy>0){
+   player.y=box.y-player.h;
+   player.vy=-350;
+   player.onGround=false;
+   player.lastBouncedDonut=i;
+  }else if(player.hitFlash<=0){
+   // Мягкое боковое столкновение.
+   player.x=Math.max(0,player.x-player.face*35);
+   player.vx=-player.face*75;
+   player.hitFlash=.4;
   }
  }
+
  if(player.hitFlash>0)player.hitFlash-=dt;
 
  // Камера
@@ -472,6 +476,7 @@ const joy=document.getElementById('joy');
 const knob=document.getElementById('knob');
 let joyPointer=null;
 let joyX=0;
+
 joy.addEventListener('pointerdown',e=>{
  e.preventDefault();
  joyPointer=e.pointerId;
@@ -479,17 +484,25 @@ joy.addEventListener('pointerdown',e=>{
  const r=joy.getBoundingClientRect();
  joyX=r.left+r.width/2;
 });
+
 joy.addEventListener('pointermove',e=>{
  if(e.pointerId!==joyPointer)return;
  const dx=e.clientX-joyX;
  const v=Math.max(-35,Math.min(35,dx));
  knob.style.transform='translate('+v+'px,0)';
- keys.left=dx<-12;keys.right=dx>12;
+ moveAxis=Math.max(-1,Math.min(1,dx/35));
+ keys.left=moveAxis<-.08;
+ keys.right=moveAxis>.08;
 });
+
 function resetJoy(){
- joyPointer=null;keys.left=false;keys.right=false;
+ joyPointer=null;
+ moveAxis=0;
+ keys.left=false;
+ keys.right=false;
  knob.style.transform='translate(0px,0px)';
 }
+
 ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>{
  joy.addEventListener(ev,e=>{if(e.pointerId===joyPointer)resetJoy()});
 });
@@ -497,29 +510,39 @@ function resetJoy(){
 // Кнопка прыжка
 const jumpBtn=document.getElementById('jump');
 const jumpPointers=new Set();
+
 function syncJump(){
  keys.jump=jumpPointers.size>0;
  jumpBtn.classList.toggle('active',keys.jump);
 }
+
 jumpBtn.addEventListener('pointerdown',e=>{
  e.preventDefault();jumpBtn.setPointerCapture(e.pointerId);
  jumpPointers.add(e.pointerId);syncJump();
 });
+
 ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>{
  jumpBtn.addEventListener(ev,e=>{jumpPointers.delete(e.pointerId);syncJump()});
 });
 
 // Клавиатура
 addEventListener('keydown',e=>{
- if(e.code==='ArrowLeft'||e.code==='KeyA')keys.left=true;
- if(e.code==='ArrowRight'||e.code==='KeyD')keys.right=true;
+ if(e.code==='ArrowLeft'||e.code==='KeyA'){
+  keys.left=true;moveAxis=-1;
+ }
+ if(e.code==='ArrowRight'||e.code==='KeyD'){
+  keys.right=true;moveAxis=1;
+ }
  if(e.code==='Space'||e.code==='ArrowUp')keys.jump=true;
 });
+
 addEventListener('keyup',e=>{
  if(e.code==='ArrowLeft'||e.code==='KeyA')keys.left=false;
  if(e.code==='ArrowRight'||e.code==='KeyD')keys.right=false;
+ moveAxis=keys.left?-1:(keys.right?1:0);
  if(e.code==='Space'||e.code==='ArrowUp')keys.jump=false;
 });
+
 addEventListener('blur',releaseControls);
 
 resetGame();
