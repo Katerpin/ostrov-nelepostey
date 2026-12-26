@@ -1,0 +1,93 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chicken Sprite Test</title>
+<style>
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 16px;
+  background: #1b2838;
+  color: white;
+  font-family: Arial, sans-serif;
+}
+h2 { text-align: center; }
+#status { text-align: center; color: #fbbf24; }
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.card {
+  background: #334155;
+  border-radius: 12px;
+  padding: 10px;
+  text-align: center;
+}
+canvas {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  background-color: #bae6fd;
+  border-radius: 8px;
+}
+.number {
+  font-size: 20px;
+  font-weight: bold;
+  margin: 8px 0 3px;
+}
+</style>
+</head>
+<body>
+<h2>🐔 Все кадры курочки</h2>
+<div id="status">Загрузка картинки...</div>
+<div class="grid" id="grid"></div>
+
+<script>
+const img = new Image();
+img.src = "./IMG_0199.png";
+
+img.onload = () => {
+  document.getElementById("status").textContent =
+    "Картинка загружена: " + img.naturalWidth + " × " + img.naturalHeight;
+
+  const grid = document.getElementById("grid");
+
+  for (let i = 0; i < 8; i++) {
+    const col = i % 4;
+    const row = Math.floor(i / 4);
+
+    const card = document.createElement("div");
+    card.className = "card";
+
+    const number = document.createElement("div");
+    number.className = "number";
+    number.textContent = "Кадр " + i;
+
+    const canvas = document.createElement("canvas");
+    canvas.width = 352;
+    canvas.height = 352;
+
+    const ctx = canvas.getContext("2d");
+    ctx.drawImage(
+      img,
+      col * 352, row * 352, 352, 352,
+      0, 0, 352, 352
+    );
+
+    card.appendChild(number);
+    card.appendChild(canvas);
+    grid.appendChild(card);
+  }
+};
+
+img.onerror = () => {
+  document.getElementById("status").textContent =
+    "Не удалось загрузить IMG_0199.png";
+};
+</script>
+</body>
+</html>
