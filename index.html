@@ -5,55 +5,42 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#34245b">
-<title>Остров нелепостей — Курица в панике</title>
+<title>Chicken Controller 1.1</title>
 <style>
 *{box-sizing:border-box}
 html,body{margin:0;width:100%;height:100%;overflow:hidden}
 body{background:#34245b;color:white;font-family:system-ui,sans-serif;touch-action:none}
-#game{display:block;width:100vw;height:100dvh}
-#hud{position:fixed;top:max(10px,env(safe-area-inset-top));left:12px;right:12px;display:none;justify-content:space-between;align-items:center;gap:8px;pointer-events:none;z-index:5}
-.pill{background:#211638dd;border:1px solid #ffffff55;border-radius:20px;padding:8px 13px;font-size:clamp(12px,2.4vw,18px);font-weight:900;text-shadow:0 2px 3px #000}
-#pause{pointer-events:auto;border:0;border-radius:50%;width:43px;height:43px;background:#693ca8;color:white;font-size:20px}
-#overlay{position:fixed;inset:0;display:grid;place-items:center;background:#160e2dcc;padding:16px;z-index:10}
-.card{width:min(600px,94vw);max-height:92dvh;overflow:auto;text-align:center;padding:clamp(18px,4vw,30px);border:2px solid #ffffff55;border-radius:25px;background:linear-gradient(145deg,#543875,#211638);box-shadow:0 20px 70px #0009}
-h1{font-size:clamp(27px,6vw,48px);line-height:1.05;color:#ffdc73;margin:8px 0 14px}
-p{font-size:clamp(14px,2.5vw,18px);line-height:1.45;color:#fff0df}
-button{border:0;border-radius:15px;padding:13px 22px;margin:5px;background:#ff68a9;color:#30152f;font-size:17px;font-weight:900}
-button.secondary{background:#80f0c5}
-.small{font-size:12px;color:#d9c9ee}
-#touch{position:fixed;left:0;right:0;bottom:max(14px,env(safe-area-inset-bottom));display:none;justify-content:space-between;align-items:flex-end;padding:0 22px;z-index:8;pointer-events:none}
-.joy{width:125px;height:125px;border-radius:50%;background:#211638bb;border:2px solid #ffffff77;position:relative;pointer-events:auto;touch-action:none}
-.knob{position:absolute;left:50%;top:50%;width:53px;height:53px;margin:-26.5px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff0aa,#ffbd48);border:2px solid white;box-shadow:0 5px 15px #0008}
-#jump{width:88px;height:88px;border-radius:50%;border:3px solid #ffe27b;background:#633da8;color:white;font-size:34px;font-weight:900;pointer-events:auto;touch-action:none}
+canvas{display:block;width:100vw;height:100dvh}
+#hud{position:fixed;top:max(8px,env(safe-area-inset-top));left:10px;right:10px;display:flex;justify-content:space-between;gap:7px;z-index:5;pointer-events:none}
+.pill{background:#211638dd;border:1px solid #ffffff55;border-radius:16px;padding:7px 11px;font-size:clamp(11px,2.4vw,16px);font-weight:800}
+#touch{position:fixed;left:0;right:0;bottom:max(14px,env(safe-area-inset-bottom));display:flex;justify-content:space-between;align-items:flex-end;padding:0 22px;z-index:8;pointer-events:none}
+.joy{width:120px;height:120px;border-radius:50%;background:#211638bb;border:2px solid #ffffff77;position:relative;pointer-events:auto;touch-action:none}
+.knob{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff0aa,#ffbd48);border:2px solid white}
+#jump{width:88px;height:88px;border-radius:50%;border:3px solid #ffe27b;background:#633da8;color:white;font-size:32px;font-weight:900;pointer-events:auto;touch-action:none}
 #jump.active{background:#ff68a9;transform:scale(.95)}
-#rotate{display:none;position:fixed;inset:0;background:#160e2c;z-index:30;align-items:center;justify-content:center;flex-direction:column;text-align:center;padding:25px}
-#rotate .phone{font-size:65px}
+#overlay{position:fixed;inset:0;display:grid;place-items:center;background:#160e2dcc;padding:16px;z-index:10}
+.card{width:min(500px,94vw);text-align:center;padding:22px;border:2px solid #ffffff55;border-radius:24px;background:linear-gradient(145deg,#543875,#211638)}
+h1{font-size:clamp(26px,6vw,42px);color:#ffdc73;margin:8px}
+p{line-height:1.5;color:#fff0df}
+button.start{border:0;border-radius:15px;padding:13px 22px;margin:5px;background:#ff68a9;color:#30152f;font-size:17px;font-weight:900}
+.small{font-size:12px;color:#d9c9ee}
+#rotate{display:none;position:fixed;inset:0;background:#160e2c;z-index:30;align-items:center;justify-content:center;flex-direction:column;text-align:center}
 @media(max-height:500px){
- .joy{width:100px;height:100px}
- .knob{width:46px;height:46px;margin:-23px}
+ .joy{width:95px;height:95px}
+ .knob{width:44px;height:44px;margin:-22px}
  #jump{width:72px;height:72px}
- .card{padding:12px 20px}
+ .card{padding:12px}
 }
 </style>
 </head>
 <body>
+
 <canvas id="game"></canvas>
 
 <div id="hud">
- <div class="pill">🏝️ ОСТРОВ НЕЛЕПОСТЕЙ</div>
- <div class="pill" id="score">🪙 0 / 8</div>
- <div class="pill" id="timer">⏱ 00:00</div>
- <button id="pause">Ⅱ</button>
-</div>
-
-<div id="overlay">
- <div class="card">
-  <div style="font-size:64px">🐔</div>
-  <h1 id="heading">КУРИЦА В ПАНИКЕ!</h1>
-  <p id="description">Добро пожаловать на Остров нелепостей! Собери 8 золотых монет, перепрыгни злые пончики и доберись до волшебной двери.</p>
-  <button id="start">НАЧАТЬ ИГРУ</button>
-  <p class="small" id="hint">Джойстик — бегать. Кнопка со стрелкой — прыгать.</p>
- </div>
+ <div class="pill">🐔 CHICKEN CONTROLLER 1.1</div>
+ <div class="pill" id="speed">Скорость: 0</div>
+ <div class="pill" id="status">ЗЕМЛЯ</div>
 </div>
 
 <div id="touch">
@@ -61,10 +48,20 @@ button.secondary{background:#80f0c5}
  <button id="jump">⬆</button>
 </div>
 
+<div id="overlay">
+ <div class="card">
+  <div style="font-size:60px">🐔</div>
+  <h1>СКЕЛЕТ КУРИЦЫ</h1>
+  <p>Проверяем бег, остановку, прыжок и приземление. Теперь курица умеет двигаться и моргать!</p>
+  <button class="start" id="start">НАЧАТЬ ТЕСТ</button>
+  <p class="small">Джойстик — движение. Кнопка — прыжок. Можно также использовать клавиатуру.</p>
+ </div>
+</div>
+
 <div id="rotate">
- <div class="phone">📱↻</div>
+ <div style="font-size:60px">📱↻</div>
  <h1>ПОВЕРНИ ТЕЛЕФОН</h1>
- <p>Для игры нужен горизонтальный экран.</p>
+ <p>Для теста нужен горизонтальный экран.</p>
 </div>
 
 <script>
@@ -73,16 +70,17 @@ button.secondary{background:#80f0c5}
 
 const canvas=document.getElementById('game');
 const ctx=canvas.getContext('2d');
+const speedEl=document.getElementById('speed');
+const statusEl=document.getElementById('status');
 const overlay=document.getElementById('overlay');
-const heading=document.getElementById('heading');
-const description=document.getElementById('description');
 const startBtn=document.getElementById('start');
-const touch=document.getElementById('touch');
+const joy=document.getElementById('joy');
+const knob=document.getElementById('knob');
+const jumpBtn=document.getElementById('jump');
 const rotate=document.getElementById('rotate');
-const scoreEl=document.getElementById('score');
-const timerEl=document.getElementById('timer');
 
 let W=innerWidth,H=innerHeight,DPR=1;
+
 function resize(){
  W=innerWidth;H=innerHeight;
  DPR=Math.min(devicePixelRatio||1,2);
@@ -93,461 +91,428 @@ function resize(){
 addEventListener('resize',resize);
 resize();
 
-const WORLD=2450;
-const TOTAL=8;
-let state='menu';
-let score=0;
-let elapsed=0;
-let camera=0;
-let last=0;
-let paused=false;
+const WORLD=3000;
+const GRAVITY=1550;
+const JUMP_POWER=650;
+const MAX_SPEED=270;
+const ACCELERATION=1500;
+const FRICTION=1900;
+
+let running=false;
 let portrait=false;
-let keys={left:false,right:false,jump:false};
+let camera=0;
 let moveAxis=0;
+let jumpDown=false;
 let jumpWasDown=false;
-let coins=[];
-let donuts=[];
-let particles=[];
-let player;
-let doorUnlocked=false;
+let jumpPointers=new Set();
+let joyPointer=null;
+let joyCenter=0;
+let lastTime=0;
+let accumulator=0;
+
+const player={
+ x:100,y:0,w:48,h:58,
+ vx:0,vy:0,face:1,
+ onGround:false,
+ coyote:0,
+ jumpBuffer:0,
+
+ // Параметры анимации — отдельно от физики.
+ animTime:0,
+ runPhase:0,
+ runBlend:0
+};
 
 const ground=()=>H*.77;
 
-function makePlayer(){
- return {
-  x:90,y:ground()-58,w:48,h:58,
-  vx:0,vy:0,face:1,
-  onGround:true,blink:0,hitFlash:0,
-  lastBouncedDonut:null
- };
-}
-
-function resetGame(){
- score=0;elapsed=0;camera=0;paused=false;
- player=makePlayer();
- coins=[];
- donuts=[];
- particles=[];
- const positions=[310,535,760,985,1210,1435,1660,1885];
- positions.forEach((x,i)=>coins.push({x,y:ground()-105-(i%2)*18,got:false,phase:i}));
- for(let i=0;i<10;i++)donuts.push({x:220+i*210,w:58,h:46,phase:i*1.4});
- doorUnlocked=false;
- updateHUD();
-}
-
-function updateHUD(){
- scoreEl.textContent='🪙 '+score+' / '+TOTAL;
-}
-
-function isTouch(){
- return matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0;
+function resetPlayer(){
+ player.x=100;
+ player.y=ground()-player.h;
+ player.vx=0;
+ player.vy=0;
+ player.face=1;
+ player.onGround=true;
+ player.coyote=.1;
+ player.jumpBuffer=0;
+ player.animTime=0;
+ player.runPhase=0;
+ player.runBlend=0;
+ camera=0;
 }
 
 function checkOrientation(){
- portrait=isTouch()&&H>W;
+ portrait=H>W&&(matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0);
  rotate.style.display=portrait?'flex':'none';
  if(portrait)releaseControls();
- return !portrait;
 }
 
-function showOverlay(title,text,button='НАЧАТЬ ИГРУ',hint='Джойстик — бегать. Кнопка со стрелкой — прыгать.'){
- heading.textContent=title;
- description.textContent=text;
- startBtn.textContent=button;
- document.getElementById('hint').textContent=hint;
- overlay.style.display='grid';
- touch.style.display='none';
-}
-
-function begin(){
- resetGame();
- state='game';
- overlay.style.display='none';
- document.getElementById('hud').style.display='flex';
- touch.style.display=isTouch()?'flex':'none';
- releaseControls();
- last=performance.now();
+function releaseControls(){
+ moveAxis=0;
+ jumpDown=false;
+ jumpWasDown=false;
+ jumpPointers.clear();
+ joyPointer=null;
+ knob.style.transform='translate(0px,0px)';
+ jumpBtn.classList.remove('active');
 }
 
 startBtn.addEventListener('click',()=>{
- if(state==='won'||state==='dead'||state==='menu'||state==='paused'){
-  begin();
- }else if(state==='game'&&paused){
-  paused=false;state='game';overlay.style.display='none';
-  last=performance.now();
- }
-});
-
-document.getElementById('pause').addEventListener('click',()=>{
- if(state!=='game')return;
- paused=true;state='paused';
+ resetPlayer();
  releaseControls();
- showOverlay('ПЕРЕРЫВ 🐔','Курица немного отдышится. Готова продолжить?','ПРОДОЛЖИТЬ','');
+ running=true;
+ overlay.style.display='none';
+ lastTime=performance.now();
 });
 
-function releaseControls(){
- keys={left:false,right:false,jump:false};
- moveAxis=0;
- jumpWasDown=false;
- jumpPointers.clear();
- document.getElementById('jump').classList.remove('active');
- knob.style.transform='translate(0px,0px)';
- joyPointer=null;
+function setJump(value){
+ jumpDown=value;
+ jumpBtn.classList.toggle('active',value);
 }
 
-function drawBackground(){
- const sky=ctx.createLinearGradient(0,0,0,H);
- sky.addColorStop(0,'#49316f');
- sky.addColorStop(.52,'#d7799e');
- sky.addColorStop(1,'#ffcb8c');
- ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
-
- for(let i=0;i<7;i++){
-  const x=((i*390-camera*.18)%(W+450)+(W+450))%(W+450)-160;
-  const y=H*.57+(i%3)*22;
-  ctx.fillStyle=['#64518b','#80639a','#4c7f82'][i%3];
-  ctx.beginPath();ctx.ellipse(x,y,145,48,0,0,Math.PI*2);ctx.fill();
-  ctx.fillStyle='#387c68';
-  ctx.beginPath();ctx.ellipse(x,y-22,100,35,0,0,Math.PI*2);ctx.fill();
- }
-
- ctx.fillStyle='#ffe9a1';
- ctx.beginPath();ctx.arc(W*.78,H*.19,42,0,Math.PI*2);ctx.fill();
-
- for(let i=0;i<6;i++){
-  const x=((i*260-camera*.1)%(W+300)+(W+300))%(W+300)-100;
-  const y=65+(i%3)*55;
-  ctx.fillStyle='#fff0df88';
-  ctx.beginPath();ctx.arc(x,y,22,0,Math.PI*2);ctx.arc(x+25,y-10,27,0,Math.PI*2);ctx.arc(x+52,y,20,0,Math.PI*2);ctx.fill();
- }
-}
-
-function drawPalm(x,y,s=1){
- ctx.save();ctx.translate(x,y);ctx.scale(s,s);
- ctx.strokeStyle='#75432f';ctx.lineWidth=12;ctx.lineCap='round';
- ctx.beginPath();ctx.moveTo(0,0);ctx.quadraticCurveTo(8,-48,0,-94);ctx.stroke();
- ctx.strokeStyle='#48a66b';ctx.lineWidth=9;
- for(let i=0;i<6;i++){
-  const a=-Math.PI*.9+i*.36;
-  ctx.beginPath();ctx.moveTo(0,-90);
-  ctx.quadraticCurveTo(Math.cos(a)*40,-120,Math.cos(a)*76,-90+Math.sin(a)*38);
-  ctx.stroke();
- }
- ctx.restore();
-}
-
-function drawWorld(){
- const gy=ground();
- ctx.fillStyle='#338e9c';
- ctx.fillRect(0,gy+10,W,H-gy);
- const earth=ctx.createLinearGradient(0,gy,0,H);
- earth.addColorStop(0,'#63c47a');earth.addColorStop(.12,'#80533f');earth.addColorStop(1,'#44305b');
- ctx.fillStyle=earth;ctx.fillRect(0,gy,W,H-gy);
- ctx.fillStyle='#9be77c';ctx.fillRect(0,gy,W,12);
- for(let i=0;i<38;i++){
-  const x=((i*97-camera*.9)%(W+100)+(W+100))%(W+100)-30;
-  ctx.fillStyle=i%2?'#b47b65':'#684c65';
-  ctx.beginPath();ctx.ellipse(x,gy+38+(i%4)*27,8+(i%4)*2,5,0,0,Math.PI*2);ctx.fill();
- }
- for(let i=0;i<7;i++){
-  const wx=120+i*390;
-  const sx=wx-camera;
-  if(sx>-100&&sx<W+100)drawPalm(sx,gy,0.65+(i%2)*.2);
- }
-}
-
-function drawCoin(c){
- const x=c.x-camera;
- const y=c.y+Math.sin(elapsed*4+c.phase)*5;
- ctx.save();ctx.translate(x,y);
- ctx.shadowColor='#ffe36a';ctx.shadowBlur=18;
- const g=ctx.createLinearGradient(-14,-17,14,17);
- g.addColorStop(0,'#fff6a6');g.addColorStop(.45,'#ffc52e');g.addColorStop(1,'#d98208');
- ctx.fillStyle=g;ctx.strokeStyle='#fff2a1';ctx.lineWidth=3;
- ctx.beginPath();ctx.arc(0,0,17,0,Math.PI*2);ctx.fill();ctx.stroke();
- ctx.shadowBlur=0;ctx.fillStyle='#9b5b09';
- ctx.font='bold 17px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
- ctx.fillText('★',0,1);
- ctx.restore();
-}
-
-function drawDonut(d){
- const x=d.x-camera;
- const y=ground()-d.h/2+Math.sin(elapsed*3+d.phase)*2;
- ctx.save();ctx.translate(x,y);
- ctx.fillStyle='#0004';ctx.beginPath();ctx.ellipse(0,25,30,7,0,0,Math.PI*2);ctx.fill();
- ctx.fillStyle='#b66a31';ctx.beginPath();ctx.ellipse(0,0,30,24,0,0,Math.PI*2);ctx.fill();
- ctx.fillStyle='#ff64b0';ctx.beginPath();ctx.ellipse(0,-5,30,20,0,0,Math.PI*2);ctx.fill();
- ctx.fillStyle='#f7d5a5';ctx.beginPath();ctx.ellipse(0,-3,10,8,0,0,Math.PI*2);ctx.fill();
- ctx.fillStyle='#21152b';
- ctx.beginPath();ctx.ellipse(-10,-8,5,7,-.2,0,Math.PI*2);ctx.ellipse(10,-8,5,7,.2,0,Math.PI*2);ctx.fill();
- ctx.strokeStyle='#21152b';ctx.lineWidth=4;
- ctx.beginPath();ctx.moveTo(-17,-18);ctx.lineTo(-5,-14);ctx.moveTo(17,-18);ctx.lineTo(5,-14);ctx.stroke();
- ctx.fillStyle='#521b32';ctx.beginPath();ctx.ellipse(0,8,9,6,0,0,Math.PI*2);ctx.fill();
- ctx.fillStyle='white';ctx.fillRect(-5,5,4,4);ctx.fillRect(2,5,4,4);
- for(let i=0;i<7;i++){
-  ctx.save();ctx.rotate(i*1.1);
-  ctx.fillStyle=['#fff06a','#76f1d0','#fff'][i%3];
-  ctx.fillRect(-2,-22,5,3);ctx.restore();
- }
- ctx.restore();
-}
-
-function drawChicken(p){
- const x=p.x-camera;
- const y=p.y;
- const run=Math.sin(elapsed*15)*3*(Math.abs(p.vx)>0.5?1:0);
- ctx.save();ctx.translate(x+p.w/2,y+p.h/2);
- ctx.scale(p.face,1);
-
- ctx.fillStyle='#0004';ctx.beginPath();ctx.ellipse(0,31,24,6,0,0,Math.PI*2);ctx.fill();
- ctx.strokeStyle='#e98727';ctx.lineWidth=4;ctx.lineCap='round';
- ctx.beginPath();ctx.moveTo(-8,19);ctx.lineTo(-10+run,28);ctx.moveTo(9,19);ctx.lineTo(10-run,28);ctx.stroke();
- ctx.fillStyle='#e63e4d';ctx.strokeStyle='#fff0dc';ctx.lineWidth=2;
- ctx.beginPath();ctx.roundRect(-22+run,25,19,10,5);ctx.fill();ctx.stroke();
- ctx.beginPath();ctx.roundRect(4-run,25,19,10,5);ctx.fill();ctx.stroke();
- ctx.strokeStyle='white';ctx.lineWidth=1.5;
- ctx.beginPath();ctx.moveTo(-19+run,29);ctx.lineTo(-8+run,29);ctx.moveTo(7-run,29);ctx.lineTo(18-run,29);ctx.stroke();
- ctx.fillStyle='#fff0d3';ctx.strokeStyle='#cba982';ctx.lineWidth=2;
- ctx.beginPath();ctx.ellipse(-20,5+run,11,15,-.5,0,Math.PI*2);ctx.fill();ctx.stroke();
- ctx.fillStyle='#fff0d3';ctx.beginPath();ctx.ellipse(0,5,20,25,0,0,Math.PI*2);ctx.fill();ctx.stroke();
- ctx.beginPath();ctx.arc(4,-17,20,0,Math.PI*2);ctx.fill();ctx.stroke();
- ctx.fillStyle='#ed4055';
- ctx.beginPath();ctx.moveTo(-9,-32);ctx.quadraticCurveTo(-22,-50,-11,-49);
- ctx.quadraticCurveTo(-3,-53,1,-39);
- ctx.quadraticCurveTo(10,-52,15,-43);
- ctx.quadraticCurveTo(18,-36,10,-32);ctx.fill();ctx.stroke();
- ctx.fillStyle='white';ctx.strokeStyle='#49304a';ctx.lineWidth=1.5;
- ctx.beginPath();ctx.ellipse(-3,-20,9,12,-.1,0,Math.PI*2);ctx.ellipse(13,-20,9,12,.1,0,Math.PI*2);ctx.fill();ctx.stroke();
- ctx.fillStyle='#21152b';
- ctx.beginPath();ctx.arc(-1,-18,4,0,Math.PI*2);ctx.arc(15,-18,4,0,Math.PI*2);ctx.fill();
- ctx.fillStyle='white';ctx.beginPath();ctx.arc(0,-20,1.5,0,Math.PI*2);ctx.arc(16,-20,1.5,0,Math.PI*2);ctx.fill();
- ctx.fillStyle='#ffad35';ctx.strokeStyle='#b86b1c';ctx.lineWidth=1.5;
- ctx.beginPath();ctx.moveTo(20,-12);ctx.lineTo(35,-7);ctx.lineTo(20,-2);ctx.closePath();ctx.fill();ctx.stroke();
- ctx.fillStyle='#ff8a9b';
- ctx.beginPath();ctx.arc(-12,-7,4,0,Math.PI*2);ctx.arc(14,-7,4,0,Math.PI*2);ctx.fill();
- ctx.fillStyle='#792c40';ctx.beginPath();ctx.ellipse(12,1,5,7,0,0,Math.PI*2);ctx.fill();
- ctx.restore();
-}
-
-function drawDoor(){
- const x=WORLD-100-camera;
- const gy=ground();
- if(x<-100||x>W+100)return;
- ctx.save();
- ctx.shadowColor=doorUnlocked?'#ffe16a':'#777';
- ctx.shadowBlur=doorUnlocked?25:5;
- ctx.fillStyle=doorUnlocked?'#ffcf55':'#82768d';
- ctx.strokeStyle='#fff0a5';ctx.lineWidth=4;
- ctx.beginPath();ctx.roundRect(x,gy-105,70,105,[25,25,3,3]);ctx.fill();ctx.stroke();
- ctx.shadowBlur=0;
- ctx.fillStyle='#47305d';ctx.beginPath();ctx.roundRect(x+10,gy-92,50,88,[17,17,2,2]);ctx.fill();
- ctx.fillStyle='#ffe37a';ctx.font='25px sans-serif';ctx.textAlign='center';
- ctx.fillText(doorUnlocked?'★':'🔒',x+35,gy-49);
- ctx.restore();
-}
-
-function draw(){
- ctx.clearRect(0,0,W,H);
- drawBackground();
- drawWorld();
-
- if(state==='game'||state==='paused'||state==='won'){
-  coins.forEach(c=>{if(!c.got)drawCoin(c)});
-  donuts.forEach(drawDonut);
-  drawDoor();
-  drawChicken(player);
- }
-}
-
-function collide(a,b){
- return a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y;
-}
-
+// ФИЗИКА ПЕРСОНАЖА — НЕ МЕНЯЕМ.
 function update(dt){
- if(state!=='game'||paused||portrait)return;
- elapsed+=dt;
+ if(!running||portrait)return;
 
- // Плавное управление вместо резкого разгона.
- const maxSpeed=230;
- const targetSpeed=moveAxis*maxSpeed;
- const smooth=moveAxis===0?5:7;
- player.vx+=(targetSpeed-player.vx)*Math.min(1,smooth*dt);
- if(Math.abs(player.vx)<2&&moveAxis===0)player.vx=0;
+ const target=moveAxis*MAX_SPEED;
+ const difference=target-player.vx;
+ const rate=moveAxis===0?FRICTION:ACCELERATION;
+
+ player.vx+=Math.sign(difference)*
+  Math.min(Math.abs(difference),rate*dt);
+
+ if(Math.abs(player.vx)<1&&moveAxis===0)player.vx=0;
  if(moveAxis!==0)player.face=moveAxis>0?1:-1;
 
- if(keys.jump&&!jumpWasDown&&player.onGround){
-  player.vy=-610;
-  player.onGround=false;
- }
- jumpWasDown=keys.jump;
+ if(jumpDown&&!jumpWasDown)player.jumpBuffer=.13;
+ else player.jumpBuffer=Math.max(0,player.jumpBuffer-dt);
 
- player.vy+=1550*dt;
+ if(player.onGround)player.coyote=.10;
+ else player.coyote=Math.max(0,player.coyote-dt);
+
+ if(player.jumpBuffer>0&&player.coyote>0){
+  player.vy=-JUMP_POWER;
+  player.onGround=false;
+  player.coyote=0;
+  player.jumpBuffer=0;
+ }
+
+ jumpWasDown=jumpDown;
+
+ if(!jumpDown&&player.vy<0){
+  player.vy+=GRAVITY*1.35*dt;
+ }else{
+  player.vy+=GRAVITY*dt;
+ }
+
  player.x+=player.vx*dt;
  player.y+=player.vy*dt;
 
+ player.x=Math.max(0,Math.min(WORLD-player.w,player.x));
+
  const gy=ground();
+ player.onGround=false;
+
  if(player.y+player.h>=gy){
   player.y=gy-player.h;
   player.vy=0;
   player.onGround=true;
  }
- player.x=Math.max(0,Math.min(WORLD-player.w,player.x));
 
- // Монеты
- for(const c of coins){
-  if(c.got)continue;
-  const cy=c.y+Math.sin(elapsed*4+c.phase)*5;
-  const dx=player.x+player.w/2-c.x;
-  const dy=player.y+player.h/2-cy;
-  if(Math.hypot(dx,dy)<43){
-   c.got=true;score++;updateHUD();
-   for(let i=0;i<7;i++)particles.push({x:c.x,y:cy,vx:(Math.random()-.5)*100,vy:-Math.random()*130,life:.5});
-  }
- }
+ // АНИМАЦИЯ — отдельный слой.
+ player.animTime+=dt;
 
- // Столкновения с пончиками.
- for(let i=0;i<donuts.length;i++){
-  const d=donuts[i];
-  const box={x:d.x-27,y:gy-44,w:54,h:44};
+ const movingOnGround=
+  player.onGround&&Math.abs(player.vx)>8;
 
-  // Разблокируем повторный прыжок, когда курица отошла от пончика.
-  if(player.lastBouncedDonut===i &&
-     (player.x+player.w<box.x-8 || player.x>box.x+box.w+8)){
-   player.lastBouncedDonut=null;
-  }
+ const targetRunBlend=movingOnGround?1:0;
 
-  if(!collide(player,box))continue;
+ // Плавное включение и выключение бега.
+ player.runBlend+=(targetRunBlend-player.runBlend)*
+  Math.min(1,dt*12);
 
-  // Не даём снова подпрыгивать на том же пончике.
-  if(player.lastBouncedDonut===i)continue;
+ // Чем быстрее бежит курица, тем быстрее двигаются лапки.
+ player.runPhase+=dt*(5+Math.abs(player.vx)*.045)*
+  player.runBlend;
 
-  const previousBottom=player.y+player.h-player.vy*dt;
-  const currentBottom=player.y+player.h;
-
-  // Если курица падает сверху — один отскок.
-  if(previousBottom<=box.y+8 &&
-     currentBottom>=box.y &&
-     player.vy>0){
-   player.y=box.y-player.h;
-   player.vy=-350;
-   player.onGround=false;
-   player.lastBouncedDonut=i;
-  }else if(player.hitFlash<=0){
-   // Мягкое боковое столкновение.
-   player.x=Math.max(0,player.x-player.face*35);
-   player.vx=-player.face*75;
-   player.hitFlash=.4;
-  }
- }
-
- if(player.hitFlash>0)player.hitFlash-=dt;
-
- // Камера
  camera=Math.max(0,Math.min(WORLD-W,player.x-W*.32));
 
- const seconds=Math.floor(elapsed);
- timerEl.textContent='⏱ '+String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0');
-
- doorUnlocked=score>=TOTAL;
- if(player.x>WORLD-145){
-  if(doorUnlocked){
-   state='won';
-   showOverlay('ТЫ СПАСЛА ОСТРОВ! 🏆','Курица собрала все 8 монет и добралась до двери! Время: '+timerEl.textContent.replace('⏱ ','')+'.','ИГРАТЬ ЕЩЁ','');
-  }else{
-   player.x=WORLD-165;
-   player.vx=0;
-   description.textContent='Дверь закрыта! Осталось собрать ещё '+(TOTAL-score)+' монет. 🪙';
-  }
- }
+ speedEl.textContent='Скорость: '+Math.round(Math.abs(player.vx));
+ statusEl.textContent=player.onGround?'ЗЕМЛЯ':(player.vy<0?'ВЗЛЁТ':'ПАДЕНИЕ');
 }
 
-function loop(t){
- const dt=Math.min(.033,(t-last)/1000||.016);
- last=t;
+// ВНЕШНОСТЬ И АНИМАЦИЯ.
+// Здесь можно менять рисунок, не трогая физику.
+function drawChicken(p){
+ const x=p.x-camera;
+ const y=p.y;
+
+ const moving=p.runBlend;
+ const idle=1-moving;
+
+ // Дыхание в покое.
+ const breathe=Math.sin(p.animTime*2.7)*1.2*idle;
+
+ // Лёгкое пружинящее движение при беге.
+ const runBob=Math.abs(Math.sin(p.runPhase*2))*2.5*moving;
+
+ // Движение лапок.
+ const legSwing=Math.sin(p.runPhase)*7*moving;
+
+ // Покачивание тела.
+ const bodyTilt=Math.sin(p.runPhase)*.045*moving;
+
+ // Моргаем примерно раз в несколько секунд.
+ const blinkCycle=p.animTime%4.2;
+ let blink=1;
+ if(blinkCycle>3.88&&blinkCycle<4.02){
+  blink=0.12;
+ }else if(blinkCycle>=4.02&&blinkCycle<4.12){
+  blink=.12+(blinkCycle-4.02)*8.8;
+ }
+
+ ctx.save();
+ ctx.translate(x+p.w/2,y+p.h/2+runBob+breathe);
+ ctx.scale(p.face,1);
+
+ // Небольшой наклон при беге.
+ ctx.rotate(bodyTilt);
+
+ // Тень.
+ ctx.fillStyle='#0004';
+ ctx.beginPath();
+ ctx.ellipse(0,31,24-runBob*.5,6,0,0,Math.PI*2);
+ ctx.fill();
+
+ // Лапки — двигаются попеременно.
+ ctx.strokeStyle='#e98727';
+ ctx.lineWidth=4;
+ ctx.lineCap='round';
+ ctx.beginPath();
+ ctx.moveTo(-8,19);
+ ctx.lineTo(-10+legSwing,28);
+ ctx.moveTo(9,19);
+ ctx.lineTo(10-legSwing,28);
+ ctx.stroke();
+
+ // Красные кроссовки.
+ ctx.fillStyle='#e63e4d';
+ ctx.strokeStyle='#fff0dc';
+ ctx.lineWidth=2;
+
+ ctx.beginPath();
+ ctx.roundRect(-22+legSwing,25,19,10,5);
+ ctx.fill();ctx.stroke();
+
+ ctx.beginPath();
+ ctx.roundRect(4-legSwing,25,19,10,5);
+ ctx.fill();ctx.stroke();
+
+ // Крыло покачивается при беге.
+ ctx.fillStyle='#fff0d3';
+ ctx.strokeStyle='#cba982';
+ ctx.lineWidth=2;
+ ctx.beginPath();
+ ctx.ellipse(
+  -20,
+  5+Math.sin(p.runPhase)*3*moving,
+  11,15,-.5,0,Math.PI*2
+ );
+ ctx.fill();ctx.stroke();
+
+ // Тело.
+ ctx.beginPath();
+ ctx.ellipse(0,5,20,25,0,0,Math.PI*2);
+ ctx.fill();ctx.stroke();
+
+ // Голова.
+ ctx.beginPath();
+ ctx.arc(4,-17,20,0,Math.PI*2);
+ ctx.fill();ctx.stroke();
+
+ // Гребешок слегка покачивается.
+ ctx.fillStyle='#ed4055';
+ ctx.beginPath();
+ ctx.moveTo(-9,-32);
+ ctx.quadraticCurveTo(-22,-50,-11,-49);
+ ctx.quadraticCurveTo(-3,-53,1,-39);
+ ctx.quadraticCurveTo(10,-52,15,-43);
+ ctx.quadraticCurveTo(18,-36,10,-32);
+ ctx.fill();ctx.stroke();
+
+ // Глаза и моргание.
+ ctx.save();
+ ctx.translate(0,-20);
+ ctx.scale(1,blink);
+
+ ctx.fillStyle='white';
+ ctx.strokeStyle='#49304a';
+ ctx.lineWidth=1.5;
+ ctx.beginPath();
+ ctx.ellipse(-3,0,9,12,-.1,0,Math.PI*2);
+ ctx.ellipse(13,0,9,12,.1,0,Math.PI*2);
+ ctx.fill();ctx.stroke();
+
+ ctx.fillStyle='#21152b';
+ ctx.beginPath();
+ ctx.arc(-1,2,4,0,Math.PI*2);
+ ctx.arc(15,2,4,0,Math.PI*2);
+ ctx.fill();
+
+ ctx.restore();
+
+ // Клюв.
+ ctx.fillStyle='#ffad35';
+ ctx.strokeStyle='#b86b1c';
+ ctx.beginPath();
+ ctx.moveTo(20,-12);
+ ctx.lineTo(35,-7);
+ ctx.lineTo(20,-2);
+ ctx.closePath();
+ ctx.fill();ctx.stroke();
+
+ ctx.restore();
+}
+
+function draw(){
+ ctx.clearRect(0,0,W,H);
+
+ const sky=ctx.createLinearGradient(0,0,0,H);
+ sky.addColorStop(0,'#49316f');
+ sky.addColorStop(.6,'#d7799e');
+ sky.addColorStop(1,'#ffcb8c');
+ ctx.fillStyle=sky;
+ ctx.fillRect(0,0,W,H);
+
+ // Дальние холмы.
+ for(let i=0;i<8;i++){
+  const x=i*390-camera*.18;
+  ctx.fillStyle=i%2?'#80639a':'#64518b';
+  ctx.beginPath();
+  ctx.ellipse(x,H*.58,180,55,0,0,Math.PI*2);
+  ctx.fill();
+ }
+
+ // Земля.
+ const gy=ground();
+ ctx.fillStyle='#338e9c';
+ ctx.fillRect(0,gy+10,W,H-gy);
+
+ const earth=ctx.createLinearGradient(0,gy,0,H);
+ earth.addColorStop(0,'#63c47a');
+ earth.addColorStop(.12,'#80533f');
+ earth.addColorStop(1,'#44305b');
+ ctx.fillStyle=earth;
+ ctx.fillRect(0,gy,W,H-gy);
+
+ ctx.fillStyle='#9be77c';
+ ctx.fillRect(0,gy,W,12);
+
+ // Разметка дистанции.
+ for(let i=0;i<30;i++){
+  const x=i*100-camera;
+  if(x<0||x>W)continue;
+  ctx.fillStyle='#ffffff55';
+  ctx.fillRect(x,gy+18,2,12);
+  ctx.fillStyle='#ffffff99';
+  ctx.font='10px sans-serif';
+  ctx.fillText(String(i*100),x+4,gy+43);
+ }
+
+ ctx.fillStyle='#ffffff99';
+ ctx.font='12px sans-serif';
+ ctx.fillText('СТАРТ',40-camera,gy-18);
+ ctx.fillText('ФИНИШ ТЕСТА',WORLD-170-camera,gy-18);
+
+ drawChicken(player);
+}
+
+// Фиксированный шаг физики.
+function loop(time){
+ const frame=Math.min((time-lastTime)/1000,.05);
+ lastTime=time;
  checkOrientation();
- if(!portrait)update(dt);
+
+ if(running&&!portrait){
+  accumulator+=frame;
+  const step=1/120;
+  while(accumulator>=step){
+   update(step);
+   accumulator-=step;
+  }
+ }
+
  draw();
  requestAnimationFrame(loop);
 }
 
-// Джойстик — только влево и вправо.
-const joy=document.getElementById('joy');
-const knob=document.getElementById('knob');
-let joyPointer=null;
-let joyX=0;
-
+// Джойстик.
 joy.addEventListener('pointerdown',e=>{
  e.preventDefault();
  joyPointer=e.pointerId;
  joy.setPointerCapture(e.pointerId);
  const r=joy.getBoundingClientRect();
- joyX=r.left+r.width/2;
+ joyCenter=r.left+r.width/2;
 });
 
 joy.addEventListener('pointermove',e=>{
  if(e.pointerId!==joyPointer)return;
- const dx=e.clientX-joyX;
- const v=Math.max(-35,Math.min(35,dx));
+ const dx=e.clientX-joyCenter;
+ const v=Math.max(-34,Math.min(34,dx));
  knob.style.transform='translate('+v+'px,0)';
- moveAxis=Math.max(-1,Math.min(1,dx/35));
- keys.left=moveAxis<-.08;
- keys.right=moveAxis>.08;
+ moveAxis=Math.max(-1,Math.min(1,dx/34));
 });
 
 function resetJoy(){
  joyPointer=null;
  moveAxis=0;
- keys.left=false;
- keys.right=false;
  knob.style.transform='translate(0px,0px)';
 }
 
 ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>{
- joy.addEventListener(ev,e=>{if(e.pointerId===joyPointer)resetJoy()});
+ joy.addEventListener(ev,e=>{
+  if(e.pointerId===joyPointer)resetJoy();
+ });
 });
 
-// Кнопка прыжка
-const jumpBtn=document.getElementById('jump');
-const jumpPointers=new Set();
+// Кнопка прыжка.
+jumpBtn.addEventListener('pointerdown',e=>{
+ e.preventDefault();
+ jumpBtn.setPointerCapture(e.pointerId);
+ jumpPointers.add(e.pointerId);
+ setJump(true);
+});
 
-function syncJump(){
- keys.jump=jumpPointers.size>0;
- jumpBtn.classList.toggle('active',keys.jump);
+function releaseJump(e){
+ jumpPointers.delete(e.pointerId);
+ setJump(jumpPointers.size>0);
 }
 
-jumpBtn.addEventListener('pointerdown',e=>{
- e.preventDefault();jumpBtn.setPointerCapture(e.pointerId);
- jumpPointers.add(e.pointerId);syncJump();
-});
-
 ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>{
- jumpBtn.addEventListener(ev,e=>{jumpPointers.delete(e.pointerId);syncJump()});
+ jumpBtn.addEventListener(ev,releaseJump);
 });
 
-// Клавиатура
+// Клавиатура.
 addEventListener('keydown',e=>{
- if(e.code==='ArrowLeft'||e.code==='KeyA'){
-  keys.left=true;moveAxis=-1;
- }
- if(e.code==='ArrowRight'||e.code==='KeyD'){
-  keys.right=true;moveAxis=1;
- }
- if(e.code==='Space'||e.code==='ArrowUp')keys.jump=true;
+ if(e.code==='ArrowLeft'||e.code==='KeyA')moveAxis=-1;
+ if(e.code==='ArrowRight'||e.code==='KeyD')moveAxis=1;
+ if(e.code==='Space'||e.code==='ArrowUp')setJump(true);
 });
 
 addEventListener('keyup',e=>{
- if(e.code==='ArrowLeft'||e.code==='KeyA')keys.left=false;
- if(e.code==='ArrowRight'||e.code==='KeyD')keys.right=false;
- moveAxis=keys.left?-1:(keys.right?1:0);
- if(e.code==='Space'||e.code==='ArrowUp')keys.jump=false;
+ if(e.code==='ArrowLeft'||e.code==='KeyA'){
+  if(moveAxis<0)moveAxis=0;
+ }
+ if(e.code==='ArrowRight'||e.code==='KeyD'){
+  if(moveAxis>0)moveAxis=0;
+ }
+ if(e.code==='Space'||e.code==='ArrowUp')setJump(false);
 });
 
 addEventListener('blur',releaseControls);
 
-resetGame();
+resetPlayer();
 checkOrientation();
-last=performance.now();
+lastTime=performance.now();
 requestAnimationFrame(loop);
 
 })();
